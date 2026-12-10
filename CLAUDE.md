@@ -3,10 +3,11 @@
 Aplicação web de gestão financeira pessoal: receitas, despesas, contas bancárias, cartões de crédito,
 parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência financeira.
 
-> **Status:** etapa 3 (estrutura inicial) concluída. Existem apenas as bibliotecas base
-> (`money.ts`, `dates.ts`) e a regra pura de ciclo de faturas (`credit-cards/domain`). Não há
-> banco, autenticação nem telas. Não trate nenhuma funcionalidade como existente até que esteja
-> no repositório.
+> **Status:** etapa 4 (identidade visual) entregue, **aguardando aprovação**. Existem as
+> bibliotecas base (`money.ts`, `dates.ts`), a regra pura de ciclo de faturas
+> (`credit-cards/domain`), os componentes visuais em `src/shared/ui` e a página de demonstração
+> `/identidade-visual` (dados fictícios). Não há banco, autenticação nem telas reais. Não trate
+> nenhuma funcionalidade como existente até que esteja no repositório.
 
 ## Stack
 
@@ -114,6 +115,28 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 - Histórico em `audit_log` (trigger, `jsonb` old/new) + exclusão lógica (`deleted_at`).
 - Duplicidade na importação: `FITID` (OFX) ou impressão digital (data + valor + descrição
   normalizada + conta).
+
+## Identidade visual (etapa 4)
+
+- Direção "papel-moeda": papel frio `#f4f6f4`, tinta `#16212b`, anil `#3346b8`; tema escuro
+  "tinta noturna" `#0f1622` (azul profundo, não preto). Tokens em `src/app/globals.css`
+  (`:root`/`.light` e `.dark`); usar sempre os tokens (`bg-card`, `text-positive`…), nunca hex.
+- Fontes: IBM Plex Sans na interface e tabelas (algarismos já tabulares); Source Serif 4 só
+  para valores em destaque e a marca. Guilloché (`Guilloche`) é o elemento de assinatura: um
+  por tela, no cartão de saldo.
+- Cor nunca é o único sinal: sinal +/−, ícone ou texto sempre junto. Vermelho só para o que
+  exige atenção (atraso, limite ultrapassado, erro). Totais de dia do extrato ficam neutros.
+- Valores: componente `Money` (sinal U+2212, `R$` e centavos menores nos tamanhos grandes);
+  `formatMoneyCompact` só em eixos e espaços estreitos.
+- Gráficos (`src/shared/ui/charts`): paleta `--chart-1..4` em ordem fixa, validada para
+  daltonismo nos dois temas; um eixo só; tabela de dados acessível; renderizados só no cliente
+  (`ClientOnly`), porque o Recharts usa `Math.random()` e mede o contêiner.
+- Tema: script inline (`ThemeScript`, chave `mf-theme` no `localStorage`) evita piscar;
+  `ThemeToggle` com claro, escuro e sistema.
+- shadcn/ui (Radix, preset nova) com aliases em `components.json` para `@/shared/ui`,
+  `@/shared/lib/utils`, `@/shared/hooks`; `cn` vem do pacote `cn`.
+- `/identidade-visual` é uma página interna com `noindex`: **restringir ou remover antes da
+  publicação (etapa 14)**.
 
 ## Fronteiras entre módulos
 
