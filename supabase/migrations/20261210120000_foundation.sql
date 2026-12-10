@@ -18,10 +18,10 @@
 --   ...,
 --   created_at timestamptz not null default now(),
 --   updated_at timestamptz not null default now(),
---   [deleted_at timestamptz]                -- exclusão lógica de registros financeiros
---   + unique (id, user_id)                  -- alvo das FKs compostas entre tabelas do usuário
---   + FKs compostas (x_id, user_id) references x (id, user_id)
---   + index em user_id
+--   + unique (id, user_id[, kind])          -- alvo das FKs compostas entre tabelas do usuário
+--   + FKs compostas (x_id, user_id[, kind]) references x (id, user_id[, kind])
+--   + index começando por user_id
+--   Exclusão é definitiva (DELETE); o registro anterior fica no audit_log pelo trigger abaixo.
 --   + alter table ... enable row level security
 --   + revoke all ... from anon, authenticated; grant <só o necessário> ... to authenticated
 --   + políticas por operação, `to authenticated`, com ((select auth.uid()) = user_id)
