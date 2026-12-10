@@ -249,3 +249,32 @@ export function lastDayOfMonth(value: YearMonth): IsoDate {
   const { year, month } = parseYearMonth(value);
   return isoDate(year, month, daysInMonth(year, month));
 }
+
+// ---------------------------------------------------------------------------------------------
+// Exibição (camada de UI)
+// ---------------------------------------------------------------------------------------------
+
+const calendarFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Formata uma data de calendário em pt-BR, ex.: { day: "numeric", month: "long",
+ * year: "numeric" } → "5 de dezembro de 2026". O fuso UTC é usado dos dois lados (construção e
+ * formatação), então o dia exibido é sempre o dia armazenado, em qualquer fuso da máquina.
+ */
+export function formatCalendarDate(
+  value: IsoDate,
+  options: Omit<Intl.DateTimeFormatOptions, "timeZone"> = {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  },
+): string {
+  const key = JSON.stringify(options);
+  let formatter = calendarFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "UTC" });
+    calendarFormatters.set(key, formatter);
+  }
+  const { year, month, day } = parseIsoDate(value);
+  return formatter.format(new Date(Date.UTC(year, month - 1, day)));
+}

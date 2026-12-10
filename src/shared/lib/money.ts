@@ -100,6 +100,15 @@ export function toDecimalString(value: Cents): string {
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
+function currencyFormatter(currency: string): Intl.NumberFormat {
+  let formatter = formatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency });
+    formatters.set(currency, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Formata para exibição no padrão brasileiro (ex.: "R$ 1.234,56"). Usar apenas na camada de UI.
  *
@@ -108,12 +117,79 @@ const formatters = new Map<string, Intl.NumberFormat>();
  * o espaço não separável (U+00A0), como define o padrão pt-BR do Intl.
  */
 export function formatMoney(value: Cents, currency = "BRL"): string {
-  let formatter = formatters.get(currency);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency });
-    formatters.set(currency, formatter);
-  }
+  const formatter = currencyFormatter(currency);
   return formatter.format(toDecimalString(value) as Intl.StringNumericLiteral);
+}
+
+export type MoneyParts = {
+  negative: boolean;
+  /** Símbolo da moeda, ex.: "R$". */
+  currency: string;
+  /** Parte inteira com separadores de milhar, ex.: "1.234". */
+  integer: string;
+  /** Separador decimal do idioma, ex.: ",". */
+  decimal: string;
+  /** Centavos com 2 dígitos, ex.: "56". */
+  fraction: string;
+};
+
+/**
+ * Decompõe um valor para apresentações tipográficas (ex.: centavos menores que a parte inteira).
+ * Mesmo motor de `formatMoney`: texto decimal exato, sem ponto flutuante. O sinal vem à parte,
+ * para que a UI escolha o glifo (ex.: o sinal de menos tipográfico "−").
+ */
+export function formatMoneyParts(value: Cents, currency = "BRL"): MoneyParts {
+  const cents = toCents(value);
+  const formatter = currencyFormatter(currency);
+  const absolute = toDecimalString(toCents(Math.abs(cents))) as Intl.StringNumericLiteral;
+  const result: MoneyParts = {
+    negative: cents < 0,
+    currency: "",
+    integer: "",
+    decimal: ",",
+    fraction: "",
+  };
+  for (const part of formatter.formatToParts(absolute)) {
+    if (part.type === "currency") result.currency = part.value;
+    else if (part.type === "integer" || part.type === "group") result.integer += part.value;
+    else if (part.type === "decimal") result.decimal = part.value;
+    else if (part.type === "fraction") result.fraction = part.value;
+  }
+  return result;
+}
+
+/** A partir deste valor (R$ 1.000,00) a forma compacta abrevia; abaixo, mostra o valor exato. */
+const COMPACT_THRESHOLD_CENTS = 100_000;
+
+const compactFormatters = new Map<string, Intl.NumberFormat>();
+
+function compactCurrencyFormatter(currency: string): Intl.NumberFormat {
+  let formatter = compactFormatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    });
+    compactFormatters.set(currency, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * Forma curta para eixos de gráfico e espaços estreitos: "R$ 8,5 mil", "R$ 1,2 mi".
+ *
+ * Abaixo de R$ 1.000,00 devolve o valor exato (igual a `formatMoney`), para que nenhum valor
+ * diferente de zero apareça como "R$ 0". A partir daí, arredonda para 1 casa — é apenas
+ * exibição: nunca usar o texto resultante em cálculos. Mesmo motor de `formatMoney`: o valor
+ * chega ao `Intl` como texto decimal exato, sem ponto flutuante.
+ */
+export function formatMoneyCompact(value: Cents, currency = "BRL"): string {
+  const cents = toCents(value);
+  if (Math.abs(cents) < COMPACT_THRESHOLD_CENTS) return formatMoney(cents, currency);
+  const formatter = compactCurrencyFormatter(currency);
+  return formatter.format(toDecimalString(cents) as Intl.StringNumericLiteral);
 }
 
 // Número no formato pt-BR: milhar opcional com ponto (grupos de 3) e até 2 casas após a vírgula.
@@ -151,4 +227,20 @@ export function parseMoney(input: string): Cents | null {
 
   const cents = Number(magnitude);
   return toCents(negative ? -cents : cents);
+}
+
+/**
+ * Percentual inteiro (arredondado para baixo) de `part` em relação a `whole`, ex.: quanto do
+ * orçamento ou do limite já foi usado. Usa BigInt: exato mesmo com valores grandes. Pode passar
+ * de 100 (estouro) e ser negativo. `whole` deve ser positivo.
+ */
+export function percentOf(part: Cents, whole: Cents): number {
+  const p = toCents(part);
+  const w = toCents(whole);
+  if (w <= 0) throw new RangeError("A base do percentual deve ser positiva.");
+  const scaled = BigInt(p) * 100n;
+  const quotient = scaled / BigInt(w);
+  // BigInt trunca em direção a zero; para negativos, ajusta para arredondar para baixo.
+  const floored = scaled < 0n && scaled % BigInt(w) !== 0n ? quotient - 1n : quotient;
+  return Number(floored);
 }

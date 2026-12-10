@@ -11,6 +11,7 @@ import {
   daysBetween,
   daysInMonth,
   firstDayOfMonth,
+  formatCalendarDate,
   isIsoDate,
   isYearMonth,
   isoDate,
@@ -305,5 +306,19 @@ describe("tipos de data (verificado pelo typecheck)", () => {
     // @ts-expect-error — é preciso validar com toYearMonth.
     const month: YearMonth = "2026-13";
     expect([date, month]).toHaveLength(2);
+  });
+});
+
+describe("formatCalendarDate", () => {
+  it("exibe o dia armazenado, sem deslocamento de fuso", () => {
+    expect(formatCalendarDate(d("2026-12-05"))).toBe("5 de dezembro de 2026");
+    expect(formatCalendarDate(d("2027-01-01"))).toBe("1 de janeiro de 2027");
+    expect(formatCalendarDate(d("2026-12-31"))).toBe("31 de dezembro de 2026");
+  });
+
+  it("aceita outros formatos", () => {
+    expect(formatCalendarDate(d("2026-12-05"), { day: "2-digit", month: "2-digit" })).toBe("05/12");
+    expect(formatCalendarDate(d("2026-12-04"), { weekday: "long" })).toBe("sexta-feira");
+    expect(formatCalendarDate(d("2026-03-05"), { month: "short" })).toBe("mar.");
   });
 });
