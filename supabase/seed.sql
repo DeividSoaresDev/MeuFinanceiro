@@ -1,0 +1,3 @@
+-- Dados fictícios SOMENTE para desenvolvimento local (`supabase db reset`).
+-- Nunca aplicar em produção. Ainda vazio: os dados de exemplo chegam com as tabelas financeiras
+-- (etapa 6 em diante).

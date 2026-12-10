@@ -1,0 +1,9 @@
+<!-- Modelo de e-mail de confirmação de cadastro (Supabase Auth). -->
+<h2>Confirme seu e-mail</h2>
+<p>Recebemos um cadastro no MeuFinanceiro com este endereço.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=email"
+    >Confirmar e-mail</a
+  >
+</p>
+<p>Se você não fez esse cadastro, ignore esta mensagem.</p>

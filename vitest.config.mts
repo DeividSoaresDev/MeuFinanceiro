@@ -9,9 +9,9 @@ export default defineConfig({
   },
   test: {
     // Testes unitários ficam ao lado do código (src/**/*.test.ts); eslint-rules/ testa as regras
-    // de lint do projeto.
+    // de lint do projeto; tests/db testa migrações e RLS num PostgreSQL em WASM (PGlite).
     // Testes E2E (tests/e2e) são executados pelo Playwright, não pelo Vitest.
-    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts", "tests/db/**/*.test.ts"],
     environment: "node",
     // Fuso do processo de teste: padrão São Paulo; `npm run test:tz` repete a suíte em outros fusos
     // para provar que as regras de data não dependem do fuso da máquina.
