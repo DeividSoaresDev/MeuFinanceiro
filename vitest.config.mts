@@ -8,14 +8,14 @@ export default defineConfig({
     },
   },
   test: {
-    // Testes unitários ficam ao lado do código (src/**/*.test.ts).
+    // Testes unitários ficam ao lado do código (src/**/*.test.ts); eslint-rules/ testa as regras
+    // de lint do projeto.
     // Testes E2E (tests/e2e) são executados pelo Playwright, não pelo Vitest.
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts"],
     environment: "node",
-    // Datas de competência são calculadas no fuso de referência do produto.
-    env: { TZ: "America/Sao_Paulo" },
-    // Temporário: removido na etapa 3, quando os primeiros testes de domínio existirem.
-    passWithNoTests: true,
+    // Fuso do processo de teste: padrão São Paulo; `npm run test:tz` repete a suíte em outros fusos
+    // para provar que as regras de data não dependem do fuso da máquina.
+    env: { TZ: process.env.TEST_TZ ?? "America/Sao_Paulo" },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
