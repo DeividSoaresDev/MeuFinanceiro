@@ -3,9 +3,10 @@
 Aplicação web de gestão financeira pessoal: receitas, despesas, contas bancárias, cartões de crédito,
 parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência financeira.
 
-> **Status:** arquitetura aprovada. Etapa 2 (ambiente) concluída. Nenhuma funcionalidade
-> financeira foi implementada ainda. Não trate nenhuma funcionalidade como existente até que
-> esteja no repositório.
+> **Status:** etapa 3 (estrutura inicial) concluída. Existem apenas as bibliotecas base
+> (`money.ts`, `dates.ts`) e a regra pura de ciclo de faturas (`credit-cards/domain`). Não há
+> banco, autenticação nem telas. Não trate nenhuma funcionalidade como existente até que esteja
+> no repositório.
 
 ## Stack
 
@@ -28,7 +29,8 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 ### Dinheiro e números
 
 - **Valores monetários são inteiros em centavos** (`bigint` no banco, `number` inteiro no TS). Nunca `float`/`real`/`double`.
-- Toda aritmética monetária passa por `src/shared/lib/money.ts`. Formatação só na camada de UI (`Intl.NumberFormat('pt-BR', { currency: 'BRL' })`).
+- Toda aritmética monetária passa por `src/shared/lib/money.ts`. Formatação só na camada de UI (`formatMoney`, que usa `Intl.NumberFormat('pt-BR')` com texto decimal exato).
+- O tipo `Cents` é "marcado": um `number` solto não compila onde se espera centavos. Valores vindos de fora (banco, formulário) entram por `toCents`/`parseMoney`, que validam. Nunca `parseFloat`, `toFixed` ou divisão por 100 para obter valores.
 - Divisão de parcelas: distribuir o resto em centavos (ex.: R$ 100,00 / 3 = 33,34 + 33,33 + 33,33). A soma das parcelas deve sempre bater com o total — cobrir com teste.
 - Moeda padrão BRL; armazenar o código da moeda (`currency`) nas tabelas que movimentam valor, para permitir multimoeda no futuro.
 
@@ -36,6 +38,10 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 
 - Fuso de referência: `America/Sao_Paulo`. Timestamps em `timestamptz`; datas de competência (vencimento, data da transação) em `date`.
 - Distinguir **data da transação** de **data de competência/fatura** (essencial para cartão de crédito).
+- Datas de calendário são `IsoDate` (texto `YYYY-MM-DD`) e meses de competência são `YearMonth` (`YYYY-MM`), ambos em `src/shared/lib/dates.ts`. Nunca usar `Date` para elas.
+- "Hoje" é sempre `todayInAppTimeZone()`, nunca `new Date()` formatado: o servidor de produção roda em UTC.
+- A aritmética de calendário é inteira (sem `Date`, sem fuso). `date-fns`/`@date-fns/tz` só convertem instante → data em São Paulo (e, na UI, exibição em pt-BR).
+- `npm run test:tz` roda a suíte em 4 fusos (São Paulo, UTC, Nova York, Chatham); regras de data devem passar em todos.
 
 ### Segurança
 
@@ -48,7 +54,7 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 
 ### Arquitetura
 
-- Organização por **módulo de domínio** em `src/modules/<modulo>/`. Um módulo não importa internals de outro; usa apenas o que ele exporta em `index.ts`.
+- Organização por **módulo de domínio** em `src/modules/<modulo>/`. Um módulo não importa internals de outro; usa apenas o que ele exporta em `index.ts`. Ver "Fronteiras entre módulos" abaixo — é verificado pelo lint.
 - Regras de negócio e cálculos ficam em `domain/` como funções puras, sem dependência de Next.js ou Supabase — são as primeiras a ganhar testes.
 - Acesso a dados somente em `infrastructure/` (repositórios). Componentes de UI não chamam o banco diretamente.
 - Server Actions ficam em `application/` e apenas orquestram: validar → autorizar → chamar domínio/repositório → revalidar.
@@ -98,13 +104,38 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
   fatura em `card_statements`). Total da fatura e limite disponível são derivados.
 - Compra a partir do dia de fechamento vai para a fatura seguinte; dia inexistente no mês
   (ex.: 31 em fevereiro) usa o último dia do mês.
+- Vencimento no mesmo mês do fechamento se `dueDay > closingDay`, senão no mês seguinte. Se o
+  limite ao fim do mês fizer o vencimento coincidir com o fechamento (ex.: fecha 28, vence 30, em
+  fevereiro), vence no dia seguinte ao fechamento.
+- A fatura é identificada pelo mês **nominal** de vencimento (`referenceMonth`), mesmo quando a
+  data foi ajustada — assim faturas consecutivas nunca repetem a referência.
+- Parcela N entra N−1 faturas depois da primeira. Teto técnico: 99 parcelas (`MAX_INSTALLMENTS`).
+- Implementado e testado em `src/modules/credit-cards/domain/statement-cycle.ts`.
 - Histórico em `audit_log` (trigger, `jsonb` old/new) + exclusão lógica (`deleted_at`).
 - Duplicidade na importação: `FITID` (OFX) ou impressão digital (data + valor + descrição
   normalizada + conta).
 
+## Fronteiras entre módulos
+
+Verificadas pela regra ESLint local `local/module-boundaries` (`eslint-rules/module-boundaries.mjs`,
+testada em `eslint-rules/*.test.ts`). Violação = erro no `npm run lint`.
+
+| De                       | Pode importar                                                                   | Não pode importar                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/app` (rotas)        | `@/modules/<m>` (index), `@/shared/*`, `src/app`                                | arquivos internos de módulos                                                                      |
+| `src/modules/<m>`        | qualquer arquivo do próprio `<m>`*, `@/modules/<outro>` (index), `@/shared/*`   | internals de outro módulo, `src/app`                                                              |
+| `src/modules/<m>/domain` | o próprio `domain/`, `schemas.ts`, `@/shared/lib/*`, libs puras (date-fns, zod) | `next`, `react`, `@supabase/*`, `@/shared/lib/supabase`, `application/`, `infrastructure/`, `ui/` |
+| `src/modules/<m>/ui`     | `application/`, `domain/`, `schemas.ts` do próprio módulo                       | `infrastructure/`                                                                                 |
+| `src/shared`             | `@/shared/*`, pacotes                                                           | qualquer módulo, `src/app`                                                                        |
+
+\* respeitando as linhas de `domain` e `ui`. Vale para `import`, `import type`, `export … from` e
+`import()` dinâmico, com alias `@/` ou caminho relativo. A API pública de um módulo é
+**somente** o que seu `index.ts` exporta. Para expor algo novo, exporte-o no `index.ts`; não
+desative a regra.
+
 ## Etapas
 
-1 planejamento ✅ · 2 ambiente ✅ · 3 estrutura inicial · 4 identidade visual · 5 banco + auth ·
+1 planejamento ✅ · 2 ambiente ✅ · 3 estrutura inicial ✅ · 4 identidade visual · 5 banco + auth ·
 6 núcleo financeiro (contas, categorias, movimentações) · 7 painel · 8 cartões e parcelamentos ·
 9 planejamento (orçamentos, metas, recorrências) · 10 investimentos · 11 importação OFX/CSV ·
 12 relatórios e insights · 13 testes e otimização · 14 publicação.
@@ -117,7 +148,8 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 | `npm run lint`         | ESLint                                                    |
 | `npm run typecheck`    | `next typegen` + `tsc --noEmit`                           |
 | `npm run format:check` | Prettier (verificação); `npm run format` corrige          |
-| `npm test`             | Vitest (testes unitários em `src/**/*.test.ts`)           |
+| `npm test`             | Vitest (`src/**/*.test.ts` e `eslint-rules/*.test.ts`)    |
+| `npm run test:tz`      | Suíte unitária em 4 fusos horários                        |
 | `npm run test:e2e`     | Playwright (desktop + celular), sobe o `next dev` sozinho |
 | `npm run check`        | lint + typecheck + formatação + testes unitários          |
 
@@ -160,4 +192,6 @@ supabase/
 tests/
   e2e/                      # Playwright
     rls/                    # testes de isolamento entre usuários
+eslint-rules/               # regras ESLint próprias (module-boundaries) + testes
+scripts/                    # scripts de desenvolvimento (ex.: test-timezones.mjs)
 ```
