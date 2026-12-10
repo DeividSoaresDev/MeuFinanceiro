@@ -54,7 +54,7 @@
   --color-negative-soft: var(--negative-soft);
   --color-warning-soft: var(--warning-soft);
 
-  /* Cédula: superfície do cartão de saldo e traço da gravura. */
+  /* Cédula: superfície do cartão de Resultado do mês e traço da gravura. */
   --color-note: var(--note);
   --color-note-line: var(--note-line);
 

@@ -14,7 +14,7 @@ const sans = IBM_Plex_Sans({
   display: "swap",
 });
 
-// Números de destaque (saldo, totais): Source Serif 4, eco da tipografia das cédulas.
+// Números de destaque (resultado do mês, totais): Source Serif 4, eco da tipografia das cédulas.
 const display = Source_Serif_4({
   variable: "--font-display",
   subsets: ["latin"],

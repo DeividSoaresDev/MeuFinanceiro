@@ -8,12 +8,12 @@ import { type Cents, formatMoney, formatMoneyParts } from "@/shared/lib/money";
  * Tons:
  * - "neutral": tinta, com "−" quando negativo.
  * - "flow": movimentações — entradas em verde com "+", saídas em tinta com "−".
- * - "balance": saldos/resultados — negativo em vermelho; positivo em tinta.
+ * - "result": resultado do mês (receitas − despesas) — negativo em vermelho; positivo em tinta.
  *
  * A cor nunca é o único sinal: o sinal (+/−) sempre acompanha. Leitores de tela recebem o valor
  * completo ("-R$ 1.234,56"); a composição visual fica oculta para eles.
  */
-export type MoneyTone = "neutral" | "flow" | "balance";
+export type MoneyTone = "neutral" | "flow" | "result";
 export type MoneySize = "sm" | "md" | "lg" | "display";
 
 const MINUS = "−"; // sinal de menos tipográfico (mesma largura do "+")
@@ -53,7 +53,7 @@ export function Money({
   const color =
     tone === "flow" && !parts.negative && !isZero
       ? "text-positive"
-      : tone === "balance" && parts.negative
+      : tone === "result" && parts.negative
         ? "text-negative"
         : undefined;
 

@@ -29,7 +29,7 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
         </p>
       )}
       <p className="text-muted-foreground">
-        Você entrou na sua conta. O painel com contas, movimentações e saldos está em construção.
+        Você entrou. O painel com receitas, despesas e resultado do mês chega na Etapa 3.
       </p>
     </>
   );

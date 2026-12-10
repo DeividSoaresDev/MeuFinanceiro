@@ -8,7 +8,7 @@ describe("safeRedirectPath", () => {
   it.each([
     ["/painel", "/painel"],
     ["/movimentacoes?mes=2026-12", "/movimentacoes?mes=2026-12"],
-    ["/contas#saldo", "/contas#saldo"],
+    ["/movimentacoes#lista", "/movimentacoes#lista"],
     ["/a/../b", "/b"],
     ["/redefinir-senha", "/redefinir-senha"],
   ])("aceita caminho interno %s", (input, expected) => {

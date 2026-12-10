@@ -25,7 +25,7 @@ export type TrendPoint = {
 const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 12 };
 
 /**
- * Evolução de um valor no tempo (ex.: patrimônio). Uma série: sem legenda; o título do card a
+ * Evolução de um valor no tempo (ex.: despesas mês a mês). Uma série: sem legenda; o título do card a
  * nomeia. A área parte do zero — truncar o eixo exageraria a variação. Linha de 2px,
  * preenchimento plano e discreto, mira vertical no hover.
  */

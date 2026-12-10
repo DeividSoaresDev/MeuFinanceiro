@@ -3,7 +3,7 @@ import { cn } from "cn";
 /**
  * Gravura guilhochê — o padrão de linhas finas entrelaçadas da impressão de segurança das
  * cédulas. É o elemento visual de assinatura do MeuFinanceiro e aparece em poucos lugares
- * (cartão de saldo, telas de entrada), para não perder força.
+ * (o cartão de Resultado do mês no painel; no máximo um por tela), para não perder força.
  *
  * Gerada por funções periódicas: uma faixa de ondas moduladas e uma roseta (curva de
  * hipotrocoide). Determinística, sem aleatoriedade: o SVG é idêntico no servidor e no cliente.

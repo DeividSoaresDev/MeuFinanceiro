@@ -5,7 +5,7 @@ import { type Cents, formatMoney, percentOf } from "@/shared/lib/money";
 
 import { Money } from "./money";
 
-/** Limiar a partir do qual o uso merece atenção (orçamento, limite do cartão). */
+/** Limiar a partir do qual o uso do limite de gastos de uma categoria merece atenção. */
 export const USAGE_WARNING_PERCENT = 80;
 
 export type UsageStatus = "ok" | "warning" | "over";
