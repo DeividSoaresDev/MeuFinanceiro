@@ -21,52 +21,52 @@ ruleTester.run("module-boundaries", rule, {
   valid: [
     {
       name: "rota importa a API pública de um módulo",
-      filename: file("app/(app)/cartoes/page.tsx"),
-      code: `import { planInstallments } from "@/modules/credit-cards";`,
+      filename: file("app/(app)/movimentacoes/page.tsx"),
+      code: `import { monthlyResult } from "@/modules/transactions";`,
     },
     {
       name: "rota importa o index.ts explicitamente",
-      filename: file("app/(app)/cartoes/page.tsx"),
-      code: `import { x } from "@/modules/credit-cards/index";`,
+      filename: file("app/(app)/movimentacoes/page.tsx"),
+      code: `import { x } from "@/modules/transactions/index";`,
     },
     {
       name: "módulo importa a API pública de outro módulo",
       filename: file("modules/transactions/application/create.ts"),
-      code: `import { x } from "@/modules/accounts";`,
+      code: `import { x } from "@/modules/budgets";`,
     },
     {
       name: "módulo importa a API pública de outro por caminho relativo",
       filename: file("modules/transactions/application/create.ts"),
-      code: `import { x } from "../../accounts";`,
+      code: `import { x } from "../../budgets";`,
     },
     {
       name: "dentro do mesmo módulo, application usa domain e infrastructure",
-      filename: file("modules/accounts/application/create.ts"),
+      filename: file("modules/budgets/application/create.ts"),
       code: `
-        import { rule } from "../domain/balance";
+        import { rule } from "../domain/budget-status";
         import { repo } from "../infrastructure/repository";
         import { schema } from "../schemas";`,
     },
     {
       name: "dentro do mesmo módulo, ui usa application e domain",
-      filename: file("modules/accounts/ui/form.tsx"),
+      filename: file("modules/budgets/ui/form.tsx"),
       code: `
-        import { createAccount } from "../application/create";
+        import { setBudget } from "../application/create";
         import { label } from "../domain/labels";`,
     },
     {
       name: "domain usa shared/lib (money, dates) e bibliotecas puras",
-      filename: file("modules/credit-cards/domain/statement-cycle.ts"),
+      filename: file("modules/transactions/domain/monthly-summary.ts"),
       code: `
-        import { splitInstallments } from "@/shared/lib/money";
+        import { subtract } from "@/shared/lib/money";
         import { addDays } from "../../../shared/lib/dates";
         import { format } from "date-fns";
         import { z } from "zod";`,
     },
     {
       name: "domain usa outro arquivo do próprio domain",
-      filename: file("modules/credit-cards/domain/limits.ts"),
-      code: `import { statementForPurchase } from "./statement-cycle";`,
+      filename: file("modules/transactions/domain/comparison.ts"),
+      code: `import { monthlyResult } from "./monthly-summary";`,
     },
     {
       name: "shared usa shared",
@@ -80,18 +80,18 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "application pode usar Next.js",
-      filename: file("modules/accounts/application/create.ts"),
+      filename: file("modules/budgets/application/create.ts"),
       code: `import { revalidatePath } from "next/cache";`,
     },
     {
       name: "arquivos fora de src/ não são verificados",
       filename: path.join(process.cwd(), "tests/e2e/smoke.spec.ts"),
-      code: `import { x } from "../../src/modules/accounts/domain/balance";`,
+      code: `import { x } from "../../src/modules/budgets/domain/budget-status";`,
     },
     {
       name: "reexport da própria API pública",
-      filename: file("modules/credit-cards/index.ts"),
-      code: `export { planInstallments } from "./domain/statement-cycle";`,
+      filename: file("modules/transactions/index.ts"),
+      code: `export { monthlyResult } from "./domain/monthly-summary";`,
     },
     {
       name: "src/proxy.ts importa a API pública de um módulo e shared",
@@ -117,27 +117,27 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "rota importa arquivo interno de um módulo",
-      filename: file("app/(app)/cartoes/page.tsx"),
-      code: `import { planInstallments } from "@/modules/credit-cards/domain/statement-cycle";`,
-      errors: [{ messageId: "crossModuleInternal", data: { target: "credit-cards" } }],
+      filename: file("app/(app)/movimentacoes/page.tsx"),
+      code: `import { monthlyResult } from "@/modules/transactions/domain/monthly-summary";`,
+      errors: [{ messageId: "crossModuleInternal", data: { target: "transactions" } }],
     },
     {
       name: "módulo importa domain de outro módulo (alias)",
       filename: file("modules/transactions/domain/totals.ts"),
-      code: `import { x } from "@/modules/accounts/domain/balance";`,
-      errors: [{ messageId: "crossModuleInternal", data: { target: "accounts" } }],
+      code: `import { x } from "@/modules/budgets/domain/budget-status";`,
+      errors: [{ messageId: "crossModuleInternal", data: { target: "budgets" } }],
     },
     {
       name: "módulo importa internals de outro por caminho relativo",
       filename: file("modules/transactions/ui/list.tsx"),
-      code: `import { x } from "../../accounts/infrastructure/repository";`,
-      errors: [{ messageId: "crossModuleInternal", data: { target: "accounts" } }],
+      code: `import { x } from "../../budgets/infrastructure/repository";`,
+      errors: [{ messageId: "crossModuleInternal", data: { target: "budgets" } }],
     },
     {
       name: "schemas.ts também é interno",
       filename: file("modules/transactions/application/create.ts"),
-      code: `import { accountSchema } from "@/modules/accounts/schemas";`,
-      errors: [{ messageId: "crossModuleInternal", data: { target: "accounts" } }],
+      code: `import { budgetSchema } from "@/modules/budgets/schemas";`,
+      errors: [{ messageId: "crossModuleInternal", data: { target: "budgets" } }],
     },
     {
       name: "reexport de internals de outro módulo",
@@ -153,13 +153,13 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "shared depende de um módulo",
-      filename: file("shared/ui/account-badge.tsx"),
-      code: `import { x } from "@/modules/accounts";`,
-      errors: [{ messageId: "sharedImportsModule", data: { target: "accounts" } }],
+      filename: file("shared/ui/budget-badge.tsx"),
+      code: `import { x } from "@/modules/budgets";`,
+      errors: [{ messageId: "sharedImportsModule", data: { target: "budgets" } }],
     },
     {
       name: "módulo importa rota",
-      filename: file("modules/accounts/ui/form.tsx"),
+      filename: file("modules/budgets/ui/form.tsx"),
       code: `import { x } from "@/app/(app)/contas/page";`,
       errors: [{ messageId: "importsApp" }],
     },
@@ -171,19 +171,19 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "domain importa Next.js",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { cookies } from "next/headers";`,
       errors: [{ messageId: "domainImportsFramework", data: { specifier: "next/headers" } }],
     },
     {
       name: "domain importa React",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { useState } from "react";`,
       errors: [{ messageId: "domainImportsFramework", data: { specifier: "react" } }],
     },
     {
       name: "domain importa Supabase",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { createClient } from "@supabase/supabase-js";`,
       errors: [
         { messageId: "domainImportsFramework", data: { specifier: "@supabase/supabase-js" } },
@@ -191,7 +191,7 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "domain importa o cliente Supabase compartilhado",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { client } from "@/shared/lib/supabase/server";`,
       errors: [
         {
@@ -202,25 +202,25 @@ ruleTester.run("module-boundaries", rule, {
     },
     {
       name: "domain importa infrastructure do próprio módulo",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { repo } from "../infrastructure/repository";`,
       errors: [{ messageId: "domainImportsLayer", data: { layer: "infrastructure" } }],
     },
     {
       name: "domain importa application do próprio módulo",
-      filename: file("modules/accounts/domain/balance.ts"),
+      filename: file("modules/budgets/domain/budget-status.ts"),
       code: `import { action } from "../application";`,
       errors: [{ messageId: "domainImportsLayer", data: { layer: "application" } }],
     },
     {
       name: "domain importa ui do próprio módulo",
-      filename: file("modules/accounts/domain/balance.ts"),
-      code: `import { Form } from "@/modules/accounts/ui/form";`,
+      filename: file("modules/budgets/domain/budget-status.ts"),
+      code: `import { Form } from "@/modules/budgets/ui/form";`,
       errors: [{ messageId: "domainImportsLayer", data: { layer: "ui" } }],
     },
     {
       name: "ui importa infrastructure do próprio módulo",
-      filename: file("modules/accounts/ui/form.tsx"),
+      filename: file("modules/budgets/ui/form.tsx"),
       code: `import { repo } from "../infrastructure/repository";`,
       errors: [{ messageId: "uiImportsInfrastructure" }],
     },

@@ -58,36 +58,6 @@ export function multiply(a: Cents, factor: number): Cents {
 }
 
 /**
- * Divide `total` em `count` parcelas de centavos inteiros cuja soma é exatamente `total`.
- *
- * O resto da divisão é distribuído um centavo por vez a partir da PRIMEIRA parcela:
- * R$ 100,00 em 3 → 33,34 + 33,33 + 33,33. Assim, a diferença entre parcelas é no máximo
- * 1 centavo e a ordem é estável (as maiores vêm primeiro).
- *
- * O cálculo usa apenas `%` e divisão de um múltiplo exato, operações exatas para inteiros
- * seguros — não há arredondamento de ponto flutuante envolvido.
- */
-export function splitInstallments(total: Cents, count: number): Cents[] {
-  if (!isCents(total) || total <= 0) {
-    throw new RangeError("O total a parcelar deve ser um valor positivo em centavos.");
-  }
-  if (!Number.isSafeInteger(count) || count < 1) {
-    throw new RangeError("A quantidade de parcelas deve ser um inteiro maior ou igual a 1.");
-  }
-  if (count > total) {
-    throw new RangeError("Não é possível gerar parcelas menores que 1 centavo.");
-  }
-
-  const remainder = total % count;
-  const base = (total - remainder) / count;
-  const installments: Cents[] = [];
-  for (let i = 0; i < count; i++) {
-    installments.push(toCents(i < remainder ? base + 1 : base));
-  }
-  return installments;
-}
-
-/**
  * Representação decimal exata, com ponto (ex.: -123456 → "-1234.56"). Construída por
  * manipulação de texto, sem dividir por 100.
  */

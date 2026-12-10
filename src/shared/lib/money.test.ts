@@ -12,7 +12,6 @@ import {
   multiply,
   negate,
   parseMoney,
-  splitInstallments,
   subtract,
   sum,
   toCents,
@@ -91,83 +90,6 @@ describe("aritmética", () => {
     expect(() => subtract(c(Number.MIN_SAFE_INTEGER), c(1))).toThrow(RangeError);
     expect(() => multiply(MAX_CENTS, 2)).toThrow(RangeError);
     expect(() => sum([MAX_CENTS, c(1)])).toThrow(RangeError);
-  });
-});
-
-describe("splitInstallments", () => {
-  it("distribui o resto a partir da primeira parcela (R$ 100,00 em 3)", () => {
-    expect(splitInstallments(c(10_000), 3)).toEqual([3334, 3333, 3333]);
-  });
-
-  it.each([
-    [c(10_000), 1, [10_000]],
-    [c(10_000), 4, [2500, 2500, 2500, 2500]],
-    [c(1), 1, [1]],
-    [c(5), 5, [1, 1, 1, 1, 1]],
-    [c(11), 10, [2, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
-    [c(19), 10, [2, 2, 2, 2, 2, 2, 2, 2, 2, 1]],
-    [c(99_999), 12, [8334, 8334, 8334, 8333, 8333, 8333, 8333, 8333, 8333, 8333, 8333, 8333]],
-  ])("divide %i centavos em %i parcelas", (total, count, expected) => {
-    expect(splitInstallments(total, count)).toEqual(expected);
-  });
-
-  it("preserva o total exato no maior valor seguro", () => {
-    for (const count of [2, 3, 7, 12, 97]) {
-      const parts = splitInstallments(MAX_CENTS, count);
-      expect(parts).toHaveLength(count);
-      expect(sum(parts)).toBe(MAX_CENTS);
-      expect(Math.max(...parts) - Math.min(...parts)).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it("varredura: para todo total de 1 a 2.000 centavos e até 48 parcelas, a soma bate, a diferença máxima é 1 centavo e as maiores vêm primeiro", () => {
-    let checked = 0;
-    for (let total = 1; total <= 2000; total++) {
-      for (let count = 1; count <= Math.min(48, total); count++) {
-        const parts = splitInstallments(c(total), count);
-        const first = parts[0] ?? 0;
-        const last = parts[parts.length - 1] ?? 0;
-
-        if (sum(parts) !== total) throw new Error(`soma errada: ${total}/${count}`);
-        if (parts.length !== count) throw new Error(`quantidade errada: ${total}/${count}`);
-        if (first - last > 1) throw new Error(`diferença > 1: ${total}/${count}`);
-        for (let i = 1; i < parts.length; i++) {
-          const prev = parts[i - 1] ?? 0;
-          const curr = parts[i] ?? 0;
-          if (curr > prev) throw new Error(`ordem errada: ${total}/${count}`);
-          if (curr < 1) throw new Error(`parcela < 1 centavo: ${total}/${count}`);
-        }
-        checked++;
-      }
-    }
-    expect(checked).toBeGreaterThan(90_000);
-  });
-
-  it("varredura com totais grandes (valores de imóvel/financiamento)", () => {
-    const totals = [1_000_000_00, 123_456_789_01, 999_999_999_99, 4_503_599_627_370_49];
-    for (const total of totals) {
-      for (const count of [1, 2, 3, 6, 10, 12, 18, 24, 36, 48, 60, 99]) {
-        const parts = splitInstallments(c(total), count);
-        expect(sum(parts)).toBe(total);
-        expect(Math.max(...parts) - Math.min(...parts)).toBeLessThanOrEqual(1);
-      }
-    }
-  });
-
-  it.each([
-    ["total zero", 0, 1],
-    ["total negativo", -100, 2],
-    ["zero parcelas", 100, 0],
-    ["parcelas negativas", 100, -1],
-    ["parcelas fracionárias", 100, 2.5],
-    ["parcelas NaN", 100, Number.NaN],
-    ["mais parcelas que centavos", 2, 3],
-  ])("rejeita %s", (_label, total, count) => {
-    expect(() => splitInstallments(total as Cents, count)).toThrow(RangeError);
-  });
-
-  it("rejeita total fracionário mesmo se forçado pelo tipo", () => {
-    expect(() => splitInstallments(100.5 as Cents, 2)).toThrow(RangeError);
   });
 });
 

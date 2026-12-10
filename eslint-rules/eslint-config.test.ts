@@ -17,9 +17,9 @@ async function ruleIdsFor(relativePath: string, code: string): Promise<string[]>
 describe("configuração ESLint do projeto", () => {
   it("bloqueia import de arquivo interno de outro módulo em código TypeScript", async () => {
     const ids = await ruleIdsFor(
-      "src/modules/accounts/ui/x.tsx",
-      `import { planInstallments } from "@/modules/credit-cards/domain/statement-cycle";
-export const y = planInstallments;
+      "src/modules/budgets/ui/x.tsx",
+      `import { isCategoryIconKey } from "@/modules/categories/domain/category-icons";
+export const y = isCategoryIconKey;
 `,
     );
     expect(ids).toContain("local/module-boundaries");
@@ -28,8 +28,8 @@ export const y = planInstallments;
   it("bloqueia também `import type` de arquivo interno de outro módulo", async () => {
     const ids = await ruleIdsFor(
       "src/app/page.tsx",
-      `import type { BillingDays } from "@/modules/credit-cards/domain/statement-cycle";
-export const days: BillingDays = { closingDay: 1, dueDay: 10 };
+      `import type { CategoryIconKey } from "@/modules/categories/domain/category-icons";
+export const icon: CategoryIconKey = "food";
 `,
     );
     expect(ids).toContain("local/module-boundaries");
@@ -38,15 +38,15 @@ export const days: BillingDays = { closingDay: 1, dueDay: 10 };
   it("permite importar a API pública do módulo", async () => {
     const ids = await ruleIdsFor(
       "src/app/page.tsx",
-      `import type { BillingDays } from "@/modules/credit-cards";
-export const days: BillingDays = { closingDay: 1, dueDay: 10 };
+      `import type { CategoryIconKey } from "@/modules/categories";
+export const icon: CategoryIconKey = "food";
 `,
     );
     expect(ids).toEqual([]);
   }, 30_000);
 
   it("proíbe console.log no código da aplicação (risco de logar dados financeiros)", async () => {
-    const ids = await ruleIdsFor("src/shared/lib/x.ts", `console.log("saldo");\n`);
+    const ids = await ruleIdsFor("src/shared/lib/x.ts", `console.log("valor");\n`);
     expect(ids).toContain("no-console");
   }, 30_000);
 
