@@ -1,0 +1,6 @@
+# Normaliza finais de linha (o projeto é desenvolvido no Windows).
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary
