@@ -93,9 +93,28 @@ ruleTester.run("module-boundaries", rule, {
       filename: file("modules/credit-cards/index.ts"),
       code: `export { planInstallments } from "./domain/statement-cycle";`,
     },
+    {
+      name: "src/proxy.ts importa a API pública de um módulo e shared",
+      filename: file("proxy.ts"),
+      code: `
+        import { decideRouteAccess } from "@/modules/auth";
+        import { updateSession } from "@/shared/lib/supabase/proxy";`,
+    },
   ],
 
   invalid: [
+    {
+      name: "src/proxy.ts importa arquivo interno de um módulo",
+      filename: file("proxy.ts"),
+      code: `import { decideRouteAccess } from "@/modules/auth/domain/route-access";`,
+      errors: [{ messageId: "crossModuleInternal", data: { target: "auth" } }],
+    },
+    {
+      name: "src/proxy.ts importa src/app",
+      filename: file("proxy.ts"),
+      code: `import { x } from "@/app/routes";`,
+      errors: [{ messageId: "importsApp" }],
+    },
     {
       name: "rota importa arquivo interno de um módulo",
       filename: file("app/(app)/cartoes/page.tsx"),
