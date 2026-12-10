@@ -101,16 +101,33 @@ describe("privilégios padrão do esquema public", () => {
     await db.exec("drop table public.default_privileges_probe");
   });
 
-  it("função nova em public não é executável pela API por omissão", async () => {
+  it("função nova continua executável por PUBLIC (padrão global do PostgreSQL, não revogado)", async () => {
+    // De propósito: revogar globalmente afetaria funções de extensões no Supabase. Cada função
+    // das migrações revoga o próprio EXECUTE, e security-invariants.test.ts detecta esquecimentos.
     await db.exec(
       "create function public.default_privileges_fn() returns int language sql as 'select 1'",
     );
-    const result = await db.query<{ anon: boolean; authenticated: boolean }>(`
-      select has_function_privilege('anon', 'public.default_privileges_fn()', 'execute') as anon,
-             has_function_privilege('authenticated', 'public.default_privileges_fn()', 'execute') as authenticated
-    `);
-    expect(result.rows[0]).toEqual({ anon: false, authenticated: false });
+    const result = await db.query<{ anon: boolean }>(
+      "select has_function_privilege('anon', 'public.default_privileges_fn()', 'execute') as anon",
+    );
+    expect(result.rows[0]).toEqual({ anon: true });
     await db.exec("drop function public.default_privileges_fn()");
+  });
+});
+
+describe("audit_log para a service_role", () => {
+  it("a service_role só lê (append-only também no backend)", async () => {
+    const result = await db.query<{ privilege: string; granted: boolean }>(`
+      select p as privilege, has_table_privilege('service_role', 'public.audit_log', p) as granted
+      from unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) as p
+    `);
+    expect(result.rows).toEqual([
+      { privilege: "SELECT", granted: true },
+      { privilege: "INSERT", granted: false },
+      { privilege: "UPDATE", granted: false },
+      { privilege: "DELETE", granted: false },
+      { privilege: "TRUNCATE", granted: false },
+    ]);
   });
 });
 

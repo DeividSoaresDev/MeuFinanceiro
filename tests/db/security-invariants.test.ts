@@ -141,7 +141,16 @@ const CHECKS: Check[] = [
           from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           cross join unnest(array['anon', 'authenticated']) as r(role)
           where n.nspname = 'private' and has_function_privilege(r.role, p.oid, 'execute')`,
-    planted: ["authenticated:bad_callable"],
+    planted: ["anon:bad_callable", "authenticated:bad_callable"],
+  },
+  {
+    // O EXECUTE para PUBLIC é padrão global do PostgreSQL (não revogado na fundação, para não
+    // afetar extensões): toda função das migrações precisa revogá-lo explicitamente.
+    title: "anon não executa nenhuma função de public ou private",
+    sql: `select n.nspname || '.' || p.proname as v
+          from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')`,
+    planted: ["private.bad_callable", "public.bad_definer"],
   },
 ];
 

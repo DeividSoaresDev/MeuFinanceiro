@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/shared/types/database.types";
 
+import { SESSION_COOKIE_OPTIONS } from "./cookie-options";
 import { MissingSupabaseEnvError, getSupabaseEnv, type SupabasePublicEnv } from "./env";
 
 export type SessionUpdate = {
@@ -33,6 +34,7 @@ export async function updateSession(request: NextRequest): Promise<SessionUpdate
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(url, publishableKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();

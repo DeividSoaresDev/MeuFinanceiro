@@ -38,12 +38,12 @@ alter default privileges for role postgres in schema public
   revoke all on sequences from anon, authenticated;
 alter default privileges for role postgres in schema public
   revoke all on functions from anon, authenticated;
--- O EXECUTE para PUBLIC em funções novas é um padrão GLOBAL do PostgreSQL; um REVOKE por esquema
--- não o remove (os padrões por esquema só somam aos globais). Por isso esta linha é global: vale
--- para funções que `postgres` criar em qualquer esquema. Funções que devam ser chamadas pela API
--- (RPC) recebem GRANT EXECUTE explícito na própria migração.
-alter default privileges for role postgres
-  revoke execute on functions from public;
+-- Atenção: o EXECUTE para PUBLIC em funções novas é um padrão GLOBAL do PostgreSQL, que um REVOKE
+-- por esquema não remove. Não o revogamos globalmente de propósito: isso afetaria também funções
+-- de extensões criadas por `postgres` no Supabase. Em vez disso, toda função criada nas migrações
+-- faz `revoke all on function ... from public` e recebe GRANT explícito se for chamada pela API;
+-- o teste tests/db/security-invariants.test.ts falha se alguma função de public ou private ficar
+-- executável por anon.
 
 -- 2. Esquema privado -----------------------------------------------------------------
 
@@ -129,6 +129,9 @@ alter table public.audit_log enable row level security;
 revoke all on table public.audit_log from anon, authenticated;
 revoke all on sequence public.audit_log_id_seq from anon, authenticated;
 grant select on table public.audit_log to authenticated;
+-- Append-only também para o backend: a service_role (que ignora a RLS) só lê. A exclusão em
+-- cascata pela FK continua funcionando (as ações de FK rodam com o dono da tabela).
+revoke insert, update, delete, truncate on table public.audit_log from service_role;
 
 create policy "audit_log_select_own"
   on public.audit_log
