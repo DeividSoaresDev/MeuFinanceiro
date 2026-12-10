@@ -13,12 +13,7 @@ export const AUTH_CONFIRM_PATH = "/auth/confirmar";
 export const HOME_PATH = "/painel";
 
 /** Abertas a todos, com ou sem sessão. */
-const PUBLIC_PATHS = [
-  "/",
-  AUTH_CONFIRM_PATH,
-  // Página interna de demonstração (dados fictícios). Restringir/remover na etapa 14.
-  "/identidade-visual",
-];
+const PUBLIC_PATHS = ["/", AUTH_CONFIRM_PATH];
 
 /** Só para quem NÃO está logado (quem está logado vai para o painel). */
 const GUEST_ONLY_PATHS = [SIGN_IN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH];

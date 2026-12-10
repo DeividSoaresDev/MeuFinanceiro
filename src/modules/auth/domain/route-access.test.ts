@@ -6,7 +6,7 @@ describe("routeAccess", () => {
   it.each([
     ["/", "public"],
     ["/auth/confirmar", "public"],
-    ["/identidade-visual", "public"],
+    ["/identidade-visual", "protected"],
     ["/entrar", "guest-only"],
     ["/entrar/", "guest-only"],
     ["/cadastro", "guest-only"],
@@ -15,7 +15,7 @@ describe("routeAccess", () => {
     ["/redefinir-senha", "protected"],
     ["/movimentacoes/novo", "protected"],
     ["/entrarx", "protected"],
-    ["/identidade-visualx", "protected"],
+    ["/movimentacoes", "protected"],
     ["/qualquer-rota-nova", "protected"],
   ] as const)("%s → %s", (path, expected) => {
     expect(routeAccess(path)).toBe(expected);
