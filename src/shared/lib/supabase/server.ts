@@ -12,8 +12,10 @@ import type { Database } from "@/shared/types/database.types";
 import { getSupabaseEnv } from "./env";
 
 export async function createSupabaseServerClient() {
-  const { url, publishableKey } = getSupabaseEnv();
+  // cookies() primeiro: com Cache Components, é ele que marca a renderização como dinâmica (por
+  // requisição) e a tira do pré-render do build.
   const cookieStore = await cookies();
+  const { url, publishableKey } = getSupabaseEnv();
 
   return createServerClient<Database>(url, publishableKey, {
     cookies: {
