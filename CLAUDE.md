@@ -3,11 +3,15 @@
 Aplicação web de gestão financeira pessoal: receitas, despesas, contas bancárias, cartões de crédito,
 parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência financeira.
 
-> **Status:** etapa 4 (identidade visual) entregue, **aguardando aprovação**. Existem as
-> bibliotecas base (`money.ts`, `dates.ts`), a regra pura de ciclo de faturas
-> (`credit-cards/domain`), os componentes visuais em `src/shared/ui` e a página de demonstração
-> `/identidade-visual` (dados fictícios). Não há banco, autenticação nem telas reais. Não trate
-> nenhuma funcionalidade como existente até que esteja no repositório.
+> **Status:** etapa 5 (banco + autenticação) implementada **localmente**, **aguardando
+> aprovação**. Existem: bibliotecas base (`money.ts`, `dates.ts`), regra de ciclo de faturas
+> (`credit-cards/domain`), componentes visuais (`src/shared/ui`), a demonstração
+> `/identidade-visual`, as migrações de **fundação** (`profiles`, `audit_log`, triggers, padrão de
+> segurança) testadas no PGlite, e o módulo `auth` (telas, Server Actions, proxy, `requireUser`).
+> **O projeto Supabase remoto ainda não existe**: as migrações nunca foram aplicadas, não há
+> `.env.local` e os fluxos de login nunca rodaram contra um Auth real. Não há tabelas financeiras
+> nem telas financeiras. Não trate nenhuma funcionalidade como existente até que esteja no
+> repositório.
 
 ## Stack
 
@@ -138,6 +142,78 @@ parcelamentos, investimentos, orçamentos, metas, relatórios e inteligência fi
 - `/identidade-visual` é uma página interna com `noindex`: **restringir ou remover antes da
   publicação (etapa 14)**.
 
+## Banco e autenticação (etapa 5)
+
+Decisões aprovadas em 2026-12-10: só a **fundação** nesta etapa (tabelas financeiras nas
+respectivas etapas); MFA TOTP fica para a etapa de configurações de segurança; PGlite aprovado
+para testes locais de banco e RLS.
+
+### Migrações (`supabase/migrations/`)
+
+- `…_foundation.sql`: privilégios padrão de `public` revogados para `anon`/`authenticated`;
+  esquema `private` (sem USAGE para a API) com `private.guard_row_metadata()` (datas controladas
+  pelo banco; `id`/`user_id` imutáveis) e `private.audit_row_change()` (SECURITY DEFINER);
+  `public.audit_log` append-only (dono lê o próprio histórico; nem a `service_role` escreve).
+  **O cabeçalho do arquivo documenta o padrão obrigatório de toda tabela de usuário**: `user_id`
+  com FK `on delete cascade` + índice, `unique (id, user_id)` e FKs compostas entre tabelas do
+  usuário, RLS com políticas por operação `to authenticated` usando `(select auth.uid())`,
+  `revoke all` + `grant` mínimo, triggers de metadados e auditoria.
+- `…_profiles.sql`: `public.profiles` (1:1 com `auth.users`), criado pelo trigger
+  `private.handle_new_user` no cadastro; UPDATE só de `display_name`/`default_currency` (GRANT
+  por coluna); sem INSERT/DELETE pela API.
+- Funções: em `private`, `set search_path = ''`, nomes qualificados, `revoke all … from public`.
+  O EXECUTE de PUBLIC **não** é revogado globalmente (afetaria extensões) — cada função revoga o
+  seu. Nenhuma função SECURITY DEFINER em `public`.
+- Exclusão da conta (`auth.users`) apaga perfil, dados e histórico em cascata (LGPD).
+- `seed.sql`: só dados fictícios (ainda vazio).
+
+### Testes de banco (`tests/db`, rodam no `npm test`)
+
+- PGlite (PostgreSQL em WASM) + `supabase-stub.sql` (papéis, `auth.users`, `auth.uid()`,
+  privilégios padrão permissivos do Supabase). `asUser`/`queryAs` executam como o PostgREST
+  (`SET LOCAL ROLE` + `request.jwt.claims`).
+- `security-invariants.test.ts`: verificações no catálogo que valem para **toda tabela futura**
+  (RLS, políticas só `authenticated` com `auth.uid()`, nada para `anon`, FKs/índices de
+  `user_id`, triggers, views `security_invoker`, funções). Cada uma tem controle negativo.
+- **Limitações** (PGlite é PG 19 e o Supabase é 17; superusuário; sem PostgREST nem Auth real):
+  `tests/db/README.md`. Teste verde aqui não substitui os testes contra o Supabase real.
+
+### Autenticação
+
+- Supabase Auth, e-mail/senha, confirmação de e-mail obrigatória, senha de 10 caracteres no mínimo
+  e 72 bytes no máximo (`supabase/config.jsonc` + `src/modules/auth/schemas.ts`, mantenha iguais).
+- `src/shared/lib/supabase/`: `env.ts` (URL + chave publicável), `server.ts` (cliente por
+  requisição; `cookies()` antes do env, por causa de Cache Components), `proxy.ts` (renova a
+  sessão), `cookie-options.ts` (cookies **httpOnly**; não há cliente de navegador).
+- `src/proxy.ts` (Next 16, antigo middleware): renova a sessão e redireciona de forma
+  **otimista** (negar por padrão; regras em `auth/domain/route-access.ts`). Sem `.env.local`
+  em desenvolvimento, segue como visitante.
+- Barreira real: `requireUser()` (usa `getClaims()`, nunca `getSession()` no servidor) em toda
+  página/Server Action da área logada; por último, a RLS.
+- Cache Components: leitura de sessão ou `searchParams` sempre dentro de `<Suspense>`; o shell
+  estático nunca contém dado do usuário.
+- Server Actions validam com Zod no servidor; respostas neutras no cadastro e na recuperação (não
+  revelam e-mails cadastrados); erros do Auth viram mensagens pt-BR (`auth-errors.ts`), sem
+  repassar o texto do provedor; destinos `?next=` passam por `safeRedirectPath`.
+- `/auth/confirmar` aceita `token_hash` (modelos em `supabase/templates/`) e `code` (PKCE).
+- `src/shared/types/database.types.ts` é **provisório, escrito à mão**: atualizar junto com cada
+  migração até ser gerado pelo CLI.
+
+### Pendências que exigem aprovação (nada disto foi feito)
+
+1. Criar o projeto Supabase (gratuito) e preencher `.env.local`.
+2. `npx supabase link`, `npx supabase db push` e `npx supabase gen types typescript`.
+3. No painel: Site URL e Redirect URLs (`/auth/confirmar`), modelos de e-mail de
+   `supabase/templates/`, confirmação de e-mail, senha mínima 10, limites de tentativas.
+4. Rodar os **Security/Performance Advisors** do Supabase e os E2E de fluxo completo e de
+   isolamento (`tests/e2e/rls`, ainda não escritos) com usuários fictícios.
+
+### Pontos de atenção para a publicação (etapa 14)
+
+- Login e cadastro passam pelo servidor: o limite de tentativas por IP do Supabase Auth vê o IP
+  do servidor, não o do usuário. Avaliar CAPTCHA (Turnstile) ou limite próprio.
+- CSP com nonce/hash (por causa do `ThemeScript` inline).
+
 ## Fronteiras entre módulos
 
 Verificadas pela regra ESLint local `local/module-boundaries` (`eslint-rules/module-boundaries.mjs`,
@@ -158,29 +234,32 @@ desative a regra.
 
 ## Etapas
 
-1 planejamento ✅ · 2 ambiente ✅ · 3 estrutura inicial ✅ · 4 identidade visual · 5 banco + auth ·
+1 planejamento ✅ · 2 ambiente ✅ · 3 estrutura inicial ✅ · 4 identidade visual ✅ ·
+5 banco + auth (local pronto; remoto pendente de aprovação) ·
 6 núcleo financeiro (contas, categorias, movimentações) · 7 painel · 8 cartões e parcelamentos ·
 9 planejamento (orçamentos, metas, recorrências) · 10 investimentos · 11 importação OFX/CSV ·
 12 relatórios e insights · 13 testes e otimização · 14 publicação.
 
 ## Comandos
 
-| Comando                | O que faz                                                 |
-| ---------------------- | --------------------------------------------------------- |
-| `npm run dev`          | Servidor de desenvolvimento (http://localhost:3000)       |
-| `npm run lint`         | ESLint                                                    |
-| `npm run typecheck`    | `next typegen` + `tsc --noEmit`                           |
-| `npm run format:check` | Prettier (verificação); `npm run format` corrige          |
-| `npm test`             | Vitest (`src/**/*.test.ts` e `eslint-rules/*.test.ts`)    |
-| `npm run test:tz`      | Suíte unitária em 4 fusos horários                        |
-| `npm run test:e2e`     | Playwright (desktop + celular), sobe o `next dev` sozinho |
-| `npm run check`        | lint + typecheck + formatação + testes unitários          |
+| Comando                             | O que faz                                                  |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                       | Servidor de desenvolvimento (http://localhost:3000)        |
+| `npm run lint`                      | ESLint                                                     |
+| `npm run typecheck`                 | `next typegen` + `tsc --noEmit`                            |
+| `npm run format:check`              | Prettier (verificação); `npm run format` corrige           |
+| `npm test`                          | Vitest (`src/**`, `eslint-rules/`, `tests/db/` com PGlite) |
+| `npm run test:tz`                   | Suíte unitária em 4 fusos horários                         |
+| `npm run test:e2e`                  | Playwright (desktop + celular), sobe o `next dev` sozinho  |
+| `npm run check`                     | lint + typecheck + formatação + testes unitários           |
+| `npx supabase migration new <nome>` | Cria migração vazia (local; nada remoto)                   |
 
 ## Ambiente
 
 - Windows 10, Node 24, npm 11, git. Docker **não** instalado; o Supabase de desenvolvimento é
-  remoto. Supabase CLI será usado via `npx` (dependência de desenvolvimento), sem instalação
-  global.
+  remoto. Supabase CLI 3 via `npx` (dependência de desenvolvimento; configuração em
+  `supabase/config.jsonc`), sem instalação global. Comandos com `--linked`/remotos exigem
+  aprovação.
 - Projeto em `C:\Projetos\MeuFinanceiro`, **fora do OneDrive**.
 - Next.js 16: antes de escrever código de framework, consultar `node_modules/next/dist/docs/`
   (ver `AGENTS.md`); APIs podem diferir de versões anteriores.
@@ -192,10 +271,12 @@ desative a regra.
 ```
 src/
   app/                      # rotas (Next.js App Router) — finas, delegam aos módulos
-    (auth)/                 # entrar, cadastro, recuperar-senha
+    (auth)/                 # entrar, cadastro, recuperar-senha, redefinir-senha
     (app)/                  # área autenticada: painel, movimentacoes, contas, cartoes, planejamento,
                             # investimentos, importacao, insights, configuracoes (URLs em pt-BR)
+    auth/confirmar/         # route handler dos links de e-mail do Supabase Auth
     api/                    # apenas webhooks/integrações externas
+  proxy.ts                  # Next 16 (antigo middleware): sessão + redirecionamento otimista
   modules/
     <modulo>/               # accounts, categories, transactions, recurring, credit-cards (inclui
       domain/               #   parcelamentos), budgets, goals, investments, imports, reports, insights
@@ -208,13 +289,16 @@ src/
     lib/                    # money, dates, supabase clients, utils
     ui/                     # componentes genéricos (shadcn/ui)
     hooks/                  # hooks de cliente reutilizáveis
-    types/                  # tipos gerados do banco
+    types/                  # tipos do banco (database.types.ts; provisório até gerar com o CLI)
 supabase/
+  config.jsonc              # configuração local do CLI (Auth: senha, confirmação, URLs)
   migrations/
+  templates/                # modelos de e-mail do Auth (token_hash → /auth/confirmar)
   seed.sql                  # dados fictícios só para desenvolvimento
 tests/
+  db/                       # migrações + RLS no PGlite (Vitest); limitações no README.md
   e2e/                      # Playwright
-    rls/                    # testes de isolamento entre usuários
+    rls/                    # (futuro) isolamento entre usuários contra o Supabase real
 eslint-rules/               # regras ESLint próprias (module-boundaries) + testes
 scripts/                    # scripts de desenvolvimento (ex.: test-timezones.mjs)
 ```

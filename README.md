@@ -20,6 +20,13 @@ npm run dev
 ## Verificações
 
 ```bash
-npm run check      # lint + typecheck + formatação + testes unitários
+npm run check      # lint + typecheck + formatação + testes unitários e de banco (PGlite)
 npm run test:e2e   # testes E2E (desktop e celular)
 ```
+
+## Banco de dados
+
+As migrações ficam em `supabase/migrations/` e são testadas localmente, sem Docker, em
+`tests/db/` (PostgreSQL em WASM). Aplicar em um projeto Supabase real (`npx supabase db push`)
+exige um projeto criado e vinculado. Veja as limitações dos testes locais em
+[`tests/db/README.md`](./tests/db/README.md).

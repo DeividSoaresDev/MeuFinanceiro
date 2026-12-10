@@ -75,9 +75,10 @@ test.describe("links de e-mail", () => {
 
     await page.goto("/auth/confirmar?token_hash=x&type=admin");
     await expect(page).toHaveURL(/\/entrar\?erro=link-invalido$/);
-    await expect(page.getByRole("alert")).toHaveText(
-      "O link expirou ou já foi usado. Peça um novo.",
-    );
+    // Filtra pelo texto: o Next também insere um anunciador de rota com role="alert".
+    await expect(
+      page.getByRole("alert").filter({ hasText: "O link expirou ou já foi usado. Peça um novo." }),
+    ).toBeVisible();
   });
 
   test("next externo em link de e-mail nunca é seguido", async ({ page }) => {
