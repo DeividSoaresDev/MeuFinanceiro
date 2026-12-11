@@ -39,8 +39,127 @@ export type Database = {
         };
         Relationships: [];
       };
+      categories: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: "income" | "expense";
+          name: string;
+          icon: string;
+          sort_order: number;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: "income" | "expense";
+          name: string;
+          icon?: string;
+          sort_order?: number;
+          archived_at?: string | null;
+        };
+        Update: {
+          name?: string;
+          icon?: string;
+          sort_order?: number;
+          archived_at?: string | null;
+        };
+        Relationships: [];
+      };
+      transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: "income" | "expense";
+          /** Centavos (bigint; o PostgREST devolve como número JSON). Converter com toCents. */
+          amount: number;
+          currency: string;
+          description: string;
+          category_id: string;
+          /** YYYY-MM-DD. Converter com toIsoDate. */
+          occurred_on: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: "income" | "expense";
+          amount: number;
+          currency?: string;
+          description: string;
+          category_id: string;
+          occurred_on: string;
+        };
+        Update: {
+          kind?: "income" | "expense";
+          amount?: number;
+          description?: string;
+          category_id?: string;
+          occurred_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "transactions_category_fkey";
+            columns: ["category_id", "user_id", "kind"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id", "user_id", "kind"];
+          },
+        ];
+      };
+      budgets: {
+        Row: {
+          id: string;
+          user_id: string;
+          category_id: string;
+          category_kind: "expense";
+          /** Centavos; null = sem limite a partir de starts_month. */
+          amount: number | null;
+          /** YYYY-MM. */
+          starts_month: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          category_id: string;
+          category_kind?: "expense";
+          amount: number | null;
+          starts_month: string;
+        };
+        Update: {
+          amount?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_fkey";
+            columns: ["category_id", "user_id", "category_kind"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id", "user_id", "kind"];
+          },
+        ];
+      };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      monthly_category_totals: {
+        Row: {
+          user_id: string;
+          /** YYYY-MM. */
+          month: string;
+          kind: "income" | "expense";
+          category_id: string;
+          /** Centavos. */
+          total: number;
+          transaction_count: number;
+        };
+        Relationships: [];
+      };
+    };
     Functions: { [_ in never]: never };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

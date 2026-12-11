@@ -5,4 +5,6 @@ export {
   isCategoryIconKey,
 } from "./domain/category-icons";
 export type { CategoryIconKey } from "./domain/category-icons";
+export { DEFAULT_CATEGORIES } from "./domain/default-categories";
+export type { CategoryKind, DefaultCategory } from "./domain/default-categories";
 export { CategoryIcon } from "./ui/category-icon";
