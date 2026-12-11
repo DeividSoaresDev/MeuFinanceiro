@@ -9,16 +9,14 @@ computador), com dados na nuvem e protegido por login. Responde a três pergunta
 Não é um sistema bancário, empresarial nem de patrimônio. Simplicidade e confiabilidade vêm antes
 de qualquer funcionalidade nova.
 
-> **Status:** novo escopo aprovado em 2026-12-10 (5 etapas). **Etapa 1 (reestruturação)
-> concluída, aguardando aprovação.** Existem: bibliotecas base (`money.ts`, `dates.ts`),
-> componentes visuais (`src/shared/ui`), módulo `auth` completo (telas, Server Actions, proxy,
-> `requireUser`), todas as migrações (`profiles`, `audit_log`, `categories`, `transactions`,
-> `budgets`, view `monthly_category_totals`) testadas no PGlite, o domínio de `categories`,
-> `transactions` e `budgets` (funções puras com testes) e a casca da navegação com páginas
-> provisórias "em construção". Ainda **não** existem telas, Server Actions nem repositórios de
-> movimentações, categorias ou limites. **Não existe projeto Supabase remoto**: nenhuma migração
-> foi aplicada e nenhum login rodou contra um Auth real. Não trate nenhuma funcionalidade como
-> existente até que esteja no repositório.
+> **Status:** Etapa 1 aprovada. **Etapa 2 (controle financeiro) em andamento:** categorias
+> (criar, editar, reordenar, arquivar, restaurar, excluir) e movimentações (lançar, editar,
+> excluir, lista com busca, filtros e totais do período) prontas no código, com testes no PGlite.
+> **Não existe projeto Supabase remoto ainda** (aguardando o usuário liberar uma vaga no plano
+> gratuito): nenhuma migração foi aplicada, nenhum login rodou contra um Auth real e os testes
+> `npm run test:e2e:real` estão prontos mas nunca rodaram. Painel, limites e histórico são da
+> Etapa 3 (não iniciar sem aprovação). Não trate nenhuma funcionalidade como existente até que
+> esteja no repositório.
 
 ## Regra fundamental: sem saldo bancário
 
@@ -103,6 +101,12 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - Toda entrada externa (formulário, Server Action, rota) é validada com Zod no servidor.
 - Segredos apenas em `.env.local` (não versionado). `.env.example` atualizado, sem valores reais.
 - Não registrar em log dados financeiros ou pessoais (valores, descrições, e-mails).
+- O app lê só as variáveis da lista de `src/secrets-boundary.test.ts` (URL e chave publicável do
+  Supabase, `APP_URL`). A chave administrativa existe só em `.env.e2e.local`, lida pelo
+  setup/teardown dos E2E reais (`tests/e2e/real/support.ts`), nunca pelo app.
+- Links dos e-mails do Auth usam `APP_URL` (obrigatória em produção), nunca o cabeçalho Host.
+- Usuários de teste só pela Admin API do Auth (`auth.admin.createUser/deleteUser`), nunca por
+  SQL em `auth.*`.
 
 ### Arquitetura
 
@@ -206,6 +210,11 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   exclusão definitiva, auditada.
 - `…_budgets.sql`: limites a partir de um mês; `private.guard_budget_history` recusa mexer em
   meses anteriores; view `monthly_category_totals`.
+- `…_transaction_search.sql`: `public.filtered_transactions` (única definição dos filtros da
+  lista) e `public.transaction_totals` (somas no banco; o PostgREST corta em 1000 linhas),
+  SECURITY INVOKER, só `authenticated`.
+- Componente cliente só usa `import type` do `index.ts` de outro módulo: o índice exporta
+  código de servidor (repositórios), que não pode entrar no pacote do navegador.
 - Funções em `private`, `set search_path = ''`, `revoke all … from public`; nenhuma SECURITY
   DEFINER em `public`. Exclusão da conta apaga tudo em cascata (LGPD).
 
@@ -280,6 +289,7 @@ e autenticação) foi concluído e é reaproveitado. Novo planejamento:
 | `npm test`                          | Vitest (`src/**`, `eslint-rules/`, `tests/db/` com PGlite) |
 | `npm run test:tz`                   | Suíte unitária em 4 fusos horários                         |
 | `npm run test:e2e`                  | Playwright (desktop + celular), sobe o `next dev` sozinho  |
+| `npm run test:e2e:real`             | E2E contra o Supabase de desenvolvimento (usuários A e B)  |
 | `npm run check`                     | lint + typecheck + formatação + testes unitários           |
 | `npx supabase migration new <nome>` | Cria migração vazia (local; nada remoto)                   |
 

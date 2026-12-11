@@ -1,0 +1,50 @@
+// Testes E2E REAIS: app local (next dev) contra o projeto Supabase de DESENVOLVIMENTO.
+// Exigem .env.local (URL + chave publicável) e .env.e2e.local (chave administrativa e ref do
+// projeto), ambos não versionados. Ver tests/e2e/real/README.md.
+//
+// Ordem: setup (cria usuários A e B pela Admin API do Auth e faz login pela tela) → testes
+// (desktop e celular) → teardown (apaga os usuários; os dados saem em cascata).
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3000;
+const baseURL = `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "./tests/e2e/real",
+  fullyParallel: true,
+  // Um worker: os dois usuários são compartilhados; evita disputar os limites do plano gratuito.
+  workers: 1,
+  retries: 0,
+  reporter: "list",
+  use: {
+    baseURL,
+    locale: "pt-BR",
+    timezoneId: "America/Sao_Paulo",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "setup", testMatch: /users\.setup\.ts/, teardown: "teardown" },
+    { name: "teardown", testMatch: /users\.teardown\.ts/ },
+    {
+      name: "desktop",
+      testMatch: /.*\.spec\.ts/,
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/a.json" },
+    },
+    {
+      name: "mobile",
+      testMatch: /.*\.spec\.ts/,
+      testIgnore: /isolation\.spec\.ts/, // só API: uma vez basta
+
+      dependencies: ["setup"],
+      use: { ...devices["Pixel 7"], storageState: "tests/e2e/.auth/a.json" },
+    },
+  ],
+  webServer: {
+    command: "npm run dev",
+    url: baseURL,
+    // Nunca reaproveitar um servidor já aberto: ele poderia estar sem .env.local ou com outro.
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});
