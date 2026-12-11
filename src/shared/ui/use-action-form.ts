@@ -18,7 +18,11 @@ import type { ActionResult } from "@/shared/lib/action-result";
 export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>>(options: {
   schema: Schema;
   defaultValues: DefaultValues<z.input<Schema>>;
-  action: (values: z.output<Schema>) => Promise<ActionResult | void>;
+  /**
+   * Recebe os valores já validados e também os brutos (como digitados). Envie os brutos quando
+   * o servidor precisar fazer a mesma conversão (ex.: texto do valor em reais → centavos).
+   */
+  action: (values: z.output<Schema>, raw: z.input<Schema>) => Promise<ActionResult | void>;
   /** Chamado depois de um resultado `ok` (ex.: limpar o formulário para o próximo lançamento). */
   onSuccess?: (form: UseFormReturn<z.input<Schema>, unknown, z.output<Schema>>) => void;
 }) {
@@ -34,7 +38,7 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
     setResult(null);
     startTransition(async () => {
       // Em caso de sucesso com redirect(), a navegação acontece e não há retorno.
-      const outcome = await options.action(values);
+      const outcome = await options.action(values, form.getValues());
       if (!outcome) return;
       setResult(outcome);
       if (outcome.ok) {

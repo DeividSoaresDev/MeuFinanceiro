@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
 import { cn } from "cn";
 
 type NavItem = { href: string; label: string; Icon: LucideIcon };
@@ -33,9 +34,29 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Com Cache Components, ler a rota atual (usePathname) numa rota dinâmica exige <Suspense>.
+ * Enquanto a rota não é conhecida, a navegação aparece igual, só sem o item ativo.
+ */
+function withPathname<P extends object>(View: (props: P & { pathname: string }) => ReactNode) {
+  function WithPathname(props: P) {
+    return <View {...props} pathname={usePathname()} />;
+  }
+  return function Navigation(props: P) {
+    return (
+      <Suspense fallback={<View {...props} pathname="" />}>
+        <WithPathname {...props} />
+      </Suspense>
+    );
+  };
+}
+
 /** Navegação lateral (computador). */
-export function SideNav({ className }: { className?: string }) {
-  const pathname = usePathname();
+type NavProps = { className?: string };
+
+export const SideNav = withPathname<NavProps>(SideNavView);
+
+function SideNavView({ className, pathname }: { className?: string; pathname: string }) {
   return (
     <nav aria-label="Principal" className={cn("grid gap-1", className)}>
       <Link
@@ -68,8 +89,9 @@ export function SideNav({ className }: { className?: string }) {
 }
 
 /** Navegação inferior (celular), com o botão de lançamento no centro. */
-export function BottomNav({ className }: { className?: string }) {
-  const pathname = usePathname();
+export const BottomNav = withPathname<NavProps>(BottomNavView);
+
+function BottomNavView({ className, pathname }: { className?: string; pathname: string }) {
   const left = [DASHBOARD, TRANSACTIONS];
   const right = [PLANNING, HISTORY];
 
@@ -118,8 +140,9 @@ export function BottomNav({ className }: { className?: string }) {
 }
 
 /** Atalho para Categorias no cabeçalho do celular (não cabe na barra inferior). */
-export function CategoriesShortcut({ className }: { className?: string }) {
-  const pathname = usePathname();
+export const CategoriesShortcut = withPathname<NavProps>(CategoriesShortcutView);
+
+function CategoriesShortcutView({ className, pathname }: { className?: string; pathname: string }) {
   const active = isActive(pathname, CATEGORIES.href);
   return (
     <Link

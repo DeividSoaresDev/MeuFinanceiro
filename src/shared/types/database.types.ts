@@ -161,7 +161,28 @@ export type Database = {
         Relationships: [];
       };
     };
-    Functions: { [_ in never]: never };
+    Functions: {
+      filtered_transactions: {
+        Args: {
+          p_from: string;
+          p_to: string;
+          p_kind?: string | null;
+          p_category_id?: string | null;
+          p_search?: string | null;
+        };
+        Returns: Database["public"]["Tables"]["transactions"]["Row"][];
+      };
+      transaction_totals: {
+        Args: {
+          p_from: string;
+          p_to: string;
+          p_kind?: string | null;
+          p_category_id?: string | null;
+          p_search?: string | null;
+        };
+        Returns: { kind: string; total: number; transaction_count: number }[];
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

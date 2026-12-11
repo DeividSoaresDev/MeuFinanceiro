@@ -16,6 +16,9 @@ export default defineConfig({
     // Fuso do processo de teste: padrão São Paulo; `npm run test:tz` repete a suíte em outros fusos
     // para provar que as regras de data não dependem do fuso da máquina.
     env: { TZ: process.env.TEST_TZ ?? "America/Sao_Paulo" },
+    // Cada arquivo de tests/db sobe um PostgreSQL em WASM (centenas de MB). Com muitos em paralelo
+    // a máquina de desenvolvimento (8 GB) fica sem memória e os workers morrem: limita a 3.
+    maxWorkers: 3,
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
