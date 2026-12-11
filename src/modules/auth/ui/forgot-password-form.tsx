@@ -4,17 +4,16 @@ import { useId } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { FormField, describedBy } from "@/shared/ui/form-field";
+import { FormStatus } from "@/shared/ui/form-status";
 import { Input } from "@/shared/ui/input";
+import { useActionForm } from "@/shared/ui/use-action-form";
 
 import { requestPasswordResetAction } from "../application/actions";
 import { passwordResetRequestSchema } from "../schemas";
 
-import { FormStatus } from "./form-status";
-import { useAuthForm } from "./use-auth-form";
-
 export function ForgotPasswordForm() {
   const emailId = useId();
-  const { form, onSubmit, pending, result } = useAuthForm({
+  const { form, onSubmit, pending, result } = useActionForm({
     schema: passwordResetRequestSchema,
     defaultValues: { email: "" },
     action: requestPasswordResetAction,

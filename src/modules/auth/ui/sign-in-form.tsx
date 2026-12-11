@@ -5,18 +5,17 @@ import { useId } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { FormField, describedBy } from "@/shared/ui/form-field";
+import { FormStatus } from "@/shared/ui/form-status";
 import { Input } from "@/shared/ui/input";
+import { useActionForm } from "@/shared/ui/use-action-form";
 
 import { signInAction } from "../application/actions";
 import { FORGOT_PASSWORD_PATH } from "../domain/route-access";
 import { signInSchema } from "../schemas";
 
-import { FormStatus } from "./form-status";
-import { useAuthForm } from "./use-auth-form";
-
 export function SignInForm({ next }: { next?: string }) {
   const ids = { email: useId(), password: useId() };
-  const { form, onSubmit, pending, result } = useAuthForm({
+  const { form, onSubmit, pending, result } = useActionForm({
     schema: signInSchema,
     defaultValues: { email: "", password: "", next },
     action: signInAction,

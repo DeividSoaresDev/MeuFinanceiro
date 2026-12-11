@@ -4,17 +4,16 @@ import { useId } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { FormField, describedBy } from "@/shared/ui/form-field";
+import { FormStatus } from "@/shared/ui/form-status";
 import { Input } from "@/shared/ui/input";
+import { useActionForm } from "@/shared/ui/use-action-form";
 
 import { updatePasswordAction } from "../application/actions";
 import { PASSWORD_MIN_LENGTH, passwordUpdateSchema } from "../schemas";
 
-import { FormStatus } from "./form-status";
-import { useAuthForm } from "./use-auth-form";
-
 export function ResetPasswordForm() {
   const ids = { password: useId(), passwordConfirmation: useId() };
-  const { form, onSubmit, pending, result } = useAuthForm({
+  const { form, onSubmit, pending, result } = useActionForm({
     schema: passwordUpdateSchema,
     defaultValues: { password: "", passwordConfirmation: "" },
     action: updatePasswordAction,

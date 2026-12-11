@@ -5,6 +5,8 @@
 // `redirect()` fica FORA de try/catch (lança um erro de controle do Next).
 import { redirect } from "next/navigation";
 
+import { validationFailure, type ActionResult } from "@/shared/lib/action-result";
+
 import { authErrorMessage, isExistingAccountError, RATE_LIMITED } from "../domain/auth-errors";
 import {
   AUTH_CONFIRM_PATH,
@@ -21,7 +23,6 @@ import {
   signUpSchema,
 } from "../schemas";
 
-import { validationFailure, type ActionResult } from "./action-result";
 import { requestOrigin } from "./request-origin";
 import { requireUser } from "./require-user";
 

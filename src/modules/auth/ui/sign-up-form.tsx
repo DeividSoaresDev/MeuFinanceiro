@@ -4,13 +4,12 @@ import { useId } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { FormField, describedBy } from "@/shared/ui/form-field";
+import { FormStatus } from "@/shared/ui/form-status";
 import { Input } from "@/shared/ui/input";
+import { useActionForm } from "@/shared/ui/use-action-form";
 
 import { signUpAction } from "../application/actions";
 import { DISPLAY_NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH, signUpSchema } from "../schemas";
-
-import { FormStatus } from "./form-status";
-import { useAuthForm } from "./use-auth-form";
 
 export function SignUpForm() {
   const ids = {
@@ -19,7 +18,7 @@ export function SignUpForm() {
     password: useId(),
     passwordConfirmation: useId(),
   };
-  const { form, onSubmit, pending, result } = useAuthForm({
+  const { form, onSubmit, pending, result } = useActionForm({
     schema: signUpSchema,
     defaultValues: { displayName: "", email: "", password: "", passwordConfirmation: "" },
     action: signUpAction,
