@@ -76,7 +76,7 @@ describe("parseTransactionFilters", () => {
 
   it("ignora tipo, categoria e limite inválidos", () => {
     const filters = parseTransactionFilters(
-      { tipo: "transferencia", categoria: "abc", limite: "-5" },
+      { tipo: "qualquer", categoria: "abc", limite: "-5" },
       TODAY,
     );
     expect(filters).toMatchObject({ kind: null, categoryId: null, limit: PAGE_SIZE });
