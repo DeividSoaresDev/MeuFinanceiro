@@ -34,3 +34,7 @@ o projeto remoto e só rodam com aprovação). Diferenças conhecidas:
    restritivos; as migrações revogam e concedem explicitamente, então funcionam nos dois casos.
 6. **Papéis internos do Supabase** (`supabase_admin`, `supabase_auth_admin`, `authenticator`)
    não existem aqui. O trigger de cadastro é testado inserindo em `auth.users` como `postgres`.
+7. **Mês atual real.** A proteção dos limites de meses anteriores (`private.guard_budget_history`)
+   usa o relógio do banco. Para simular linhas criadas em meses passados, `budgets.test.ts` grava
+   como superusuário com `session_replication_role = replica` (triggers desligados), algo que a
+   aplicação não pode fazer. A virada de mês em si não é testada.

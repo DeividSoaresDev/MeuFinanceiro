@@ -20,6 +20,17 @@ const PUBLIC_TABLES = `
   where n.nspname = 'public' and c.relkind in ('r', 'p')
 `;
 
+/** Tabelas e views (as views também são expostas pela API). */
+const PUBLIC_RELATIONS = `
+  select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+`;
+
+const PUBLIC_VIEWS = `
+  select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('v', 'm')
+`;
+
 type Check = { title: string; sql: string; planted: string[] };
 
 const CHECKS: Check[] = [
@@ -51,24 +62,31 @@ const CHECKS: Check[] = [
     planted: ["bad_policy.bad_open"],
   },
   {
-    title: "anon não tem privilégio em nenhuma tabela de public",
-    sql: `select t.relname || ':' || p as v from (${PUBLIC_TABLES}) t
+    title: "anon não tem privilégio em nenhuma tabela ou view de public",
+    sql: `select t.relname || ':' || p as v from (${PUBLIC_RELATIONS}) t
           cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) as p
           where has_table_privilege('anon', t.oid, p)`,
-    planted: ["bad_table:SELECT"],
+    planted: ["bad_table:SELECT", "bad_view:SELECT"],
   },
   {
     title: "anon não tem privilégio em nenhuma coluna de public",
-    sql: `select t.relname as v from (${PUBLIC_TABLES}) t
+    sql: `select t.relname as v from (${PUBLIC_RELATIONS}) t
           where has_any_column_privilege('anon', t.oid, 'SELECT, INSERT, UPDATE, REFERENCES')`,
-    planted: ["bad_table"],
+    planted: ["bad_table", "bad_view"],
   },
   {
     title: "authenticated nunca recebe TRUNCATE, REFERENCES ou TRIGGER",
-    sql: `select t.relname || ':' || p as v from (${PUBLIC_TABLES}) t
+    sql: `select t.relname || ':' || p as v from (${PUBLIC_RELATIONS}) t
           cross join unnest(array['TRUNCATE','REFERENCES','TRIGGER']) as p
           where has_table_privilege('authenticated', t.oid, p)`,
     planted: ["bad_table:TRUNCATE"],
+  },
+  {
+    title: "views de public são somente leitura para authenticated",
+    sql: `select t.relname || ':' || p as v from (${PUBLIC_VIEWS}) t
+          cross join unnest(array['INSERT','UPDATE','DELETE']) as p
+          where has_table_privilege('authenticated', t.oid, p)`,
+    planted: ["bad_view:INSERT"],
   },
   {
     title: "toda coluna user_id referencia auth.users (on delete cascade) e lidera um índice",
@@ -168,6 +186,8 @@ const PLANTED_VIOLATIONS = `
   create policy bad_open on public.bad_policy for select to public using (true);
 
   create view public.bad_view as select 1 as x;
+  grant select on public.bad_view to anon;
+  grant insert on public.bad_view to authenticated;
 
   create function public.bad_definer() returns int language sql security definer as 'select 1';
 
@@ -195,7 +215,11 @@ afterAll(async () => {
 describe("invariantes de segurança (banco das migrações)", () => {
   it("há tabelas para verificar (sanidade)", async () => {
     const tables = await violations(db, `select t.relname as v from (${PUBLIC_TABLES}) t`);
-    expect(tables).toEqual(expect.arrayContaining(["audit_log", "profiles"]));
+    expect(tables).toEqual(
+      expect.arrayContaining(["audit_log", "profiles", "categories", "transactions", "budgets"]),
+    );
+    const views = await violations(db, `select t.relname as v from (${PUBLIC_VIEWS}) t`);
+    expect(views).toEqual(["monthly_category_totals"]);
   });
 
   it.each(CHECKS.map((c) => [c.title, c] as const))("%s", async (_title, check) => {
