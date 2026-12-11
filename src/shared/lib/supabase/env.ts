@@ -2,8 +2,8 @@
 // a proteção dos dados vem da RLS. A service_role/secret key NUNCA entra aqui nem em variável
 // NEXT_PUBLIC_*.
 //
-// As variáveis são lidas pelo nome literal (`process.env.NEXT_PUBLIC_...`) para que o Next.js
-// as inline no build.
+// As variáveis são lidas pelo nome completo, literal, em `process.env` (nunca por nome montado)
+// para que o Next.js as inline no build.
 
 export type SupabasePublicEnv = { url: string; publishableKey: string };
 
