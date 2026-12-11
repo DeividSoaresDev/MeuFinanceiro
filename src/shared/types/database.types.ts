@@ -76,7 +76,8 @@ export type Database = {
           /** Centavos (bigint; o PostgREST devolve como número JSON). Converter com toCents. */
           amount: number;
           currency: string;
-          description: string;
+          /** Opcional: null quando não informada. */
+          description: string | null;
           category_id: string;
           /** YYYY-MM-DD. Converter com toIsoDate. */
           occurred_on: string;
@@ -89,14 +90,14 @@ export type Database = {
           kind: "income" | "expense";
           amount: number;
           currency?: string;
-          description: string;
+          description?: string | null;
           category_id: string;
           occurred_on: string;
         };
         Update: {
           kind?: "income" | "expense";
           amount?: number;
-          description?: string;
+          description?: string | null;
           category_id?: string;
           occurred_on?: string;
         };

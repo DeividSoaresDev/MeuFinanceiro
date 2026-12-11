@@ -114,6 +114,19 @@ describe("registro de movimentações", () => {
   it("aceita o teto exato de R$ 1 bilhão", async () => {
     await insertTransaction(alice, { amount: "100000000000", description: "Teto" });
   });
+
+  it("a descrição é opcional (nula quando não informada)", async () => {
+    const food = await categoryId(alice, "expense", "Alimentação");
+    const rows = await asUser(db, alice, async (tx) => {
+      const result = await tx.query<{ description: string | null }>(
+        `insert into public.transactions (user_id, kind, amount, category_id, occurred_on)
+         values ($1, 'expense', 990, $2, '2026-12-06') returning description`,
+        [alice, food],
+      );
+      return result.rows;
+    });
+    expect(rows).toEqual([{ description: null }]);
+  });
 });
 
 describe("categoria do mesmo usuário e do mesmo tipo (FK composta)", () => {

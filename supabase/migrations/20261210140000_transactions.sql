@@ -9,6 +9,8 @@
 --   MESMO usuário e do MESMO tipo, garantido pelo banco. NO ACTION (e não RESTRICT) para que a
 --   exclusão da conta, que apaga categorias e movimentações na mesma instrução, funcione; uma
 --   categoria em uso continua sem poder ser apagada (o app a arquiva).
+-- - Descrição opcional (decisão de 2026-12-10): nula quando não informada; quando informada,
+--   de 1 a 120 caracteres, sem espaços nas pontas nem caracteres de controle.
 -- - Exclusão definitiva (DELETE), com o registro anterior guardado no audit_log pelo trigger.
 -- =====================================================================================
 
@@ -18,7 +20,7 @@ create table public.transactions (
   kind text not null,
   amount bigint not null,
   currency text not null default 'BRL',
-  description text not null,
+  description text,
   category_id uuid not null,
   occurred_on date not null,
   created_at timestamptz not null default now(),
@@ -27,7 +29,8 @@ create table public.transactions (
   constraint transactions_amount_check check (amount > 0 and amount <= 100000000000),
   constraint transactions_currency_check check (currency ~ '^[A-Z]{3}$'),
   constraint transactions_description_check check (
-    description = btrim(description)
+    description is null
+    or description = btrim(description)
     and char_length(description) between 1 and 120
     and description !~ '[[:cntrl:]]'
   ),
