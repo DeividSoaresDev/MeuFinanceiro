@@ -9,12 +9,16 @@ computador), com dados na nuvem e protegido por login. Responde a três pergunta
 Não é um sistema bancário, empresarial nem de patrimônio. Simplicidade e confiabilidade vêm antes
 de qualquer funcionalidade nova.
 
-> **Status:** novo escopo aprovado em 2026-12-10 (5 etapas). **Etapa 1 (reestruturação) em
-> andamento.** Existem: bibliotecas base (`money.ts`, `dates.ts`), componentes visuais
-> (`src/shared/ui`), módulo `auth` completo (telas, Server Actions, proxy, `requireUser`) e as
-> migrações de fundação (`profiles`, `audit_log`) testadas no PGlite. **Não existe projeto
-> Supabase remoto**: nenhuma migração foi aplicada e nenhum login rodou contra um Auth real. Não
-> trate nenhuma funcionalidade como existente até que esteja no repositório.
+> **Status:** novo escopo aprovado em 2026-12-10 (5 etapas). **Etapa 1 (reestruturação)
+> concluída, aguardando aprovação.** Existem: bibliotecas base (`money.ts`, `dates.ts`),
+> componentes visuais (`src/shared/ui`), módulo `auth` completo (telas, Server Actions, proxy,
+> `requireUser`), todas as migrações (`profiles`, `audit_log`, `categories`, `transactions`,
+> `budgets`, view `monthly_category_totals`) testadas no PGlite, o domínio de `categories`,
+> `transactions` e `budgets` (funções puras com testes) e a casca da navegação com páginas
+> provisórias "em construção". Ainda **não** existem telas, Server Actions nem repositórios de
+> movimentações, categorias ou limites. **Não existe projeto Supabase remoto**: nenhuma migração
+> foi aplicada e nenhum login rodou contra um Auth real. Não trate nenhuma funcionalidade como
+> existente até que esteja no repositório.
 
 ## Regra fundamental: sem saldo bancário
 
@@ -195,6 +199,13 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   documenta o padrão obrigatório de toda tabela de usuário.**
 - `…_profiles.sql`: perfil criado no cadastro (`private.handle_new_user`); UPDATE só de
   `display_name`/`default_currency`.
+- `…_categories.sql`: categorias com tipo imutável e nome único entre as ativas; as iniciais
+  são criadas no cadastro (`private.create_default_categories`, igual a
+  `categories/domain/default-categories.ts`).
+- `…_transactions.sql`: movimentações com FK composta de categoria (mesmo usuário e tipo);
+  exclusão definitiva, auditada.
+- `…_budgets.sql`: limites a partir de um mês; `private.guard_budget_history` recusa mexer em
+  meses anteriores; view `monthly_category_totals`.
 - Funções em `private`, `set search_path = ''`, `revoke all … from public`; nenhuma SECURITY
   DEFINER em `public`. Exclusão da conta apaga tudo em cascata (LGPD).
 
@@ -248,7 +259,7 @@ Histórico anterior (planejamento, ambiente, núcleo técnico, identidade visual
 e autenticação) foi concluído e é reaproveitado. Novo planejamento:
 
 1. **Reestruturação e preparação** — escopo documentado, remoções, banco completo testado no
-   PGlite, casca da navegação. _(em andamento)_
+   PGlite, casca da navegação. _(concluída; aguardando aprovação)_
 2. **Controle financeiro** — lançar, editar, excluir; categorias; lista com busca e filtros;
    Supabase de desenvolvimento (com autorização).
 3. **Painel e planejamento** — painel do mês, gráficos, comparação, limites por categoria,

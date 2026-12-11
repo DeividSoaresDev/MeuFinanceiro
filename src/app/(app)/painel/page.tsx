@@ -6,7 +6,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 export const metadata: Metadata = { title: "Painel · MeuFinanceiro" };
 
-// Marcador provisório: o painel real chega na etapa 7. Nenhum dado financeiro é exibido aqui.
+// Marcador provisório: o painel real chega na Etapa 3. Nenhum dado financeiro é exibido aqui.
 export default function DashboardPage({ searchParams }: PageProps<"/painel">) {
   return (
     <div className="mx-auto grid max-w-2xl gap-4">

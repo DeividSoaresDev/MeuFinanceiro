@@ -12,8 +12,30 @@ test.describe("proteção de rotas", () => {
   });
 
   test("o destino original segue no ?next", async ({ page }) => {
-    await page.goto("/contas?tipo=corrente");
-    await expect(page).toHaveURL(/\/entrar\?next=%2Fcontas%3Ftipo%3Dcorrente$/);
+    await page.goto("/movimentacoes?tipo=despesa");
+    await expect(page).toHaveURL(/\/entrar\?next=%2Fmovimentacoes%3Ftipo%3Ddespesa$/);
+  });
+
+  test("todas as telas da área logada exigem login", async ({ page }) => {
+    for (const path of [
+      "/painel",
+      "/movimentacoes",
+      "/movimentacoes/nova",
+      "/planejamento",
+      "/historico",
+      "/categorias",
+    ]) {
+      await page.goto(path);
+      // O painel é o destino padrão após o login, então não precisa de ?next.
+      await expect(page, path).toHaveURL(
+        path === "/painel" ? /\/entrar$/ : `/entrar?next=${encodeURIComponent(path)}`,
+      );
+    }
+  });
+
+  test("a antiga demonstração /identidade-visual não é mais pública", async ({ page }) => {
+    await page.goto("/identidade-visual");
+    await expect(page).toHaveURL(/\/entrar/);
   });
 
   test("/redefinir-senha exige sessão", async ({ page }) => {
