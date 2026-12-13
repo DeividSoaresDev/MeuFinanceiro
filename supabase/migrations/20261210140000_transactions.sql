@@ -48,7 +48,10 @@ comment on column public.transactions.occurred_on is 'Data da movimentação (ca
 
 create index transactions_user_id_occurred_on_idx
   on public.transactions (user_id, occurred_on desc, created_at desc);
-create index transactions_category_id_idx on public.transactions (category_id);
+-- Cobre a FK composta transactions_category_fkey (verificada ao apagar ou alterar uma categoria)
+-- e, pelo prefixo category_id, o filtro por categoria da lista.
+create index transactions_category_id_user_id_kind_idx
+  on public.transactions (category_id, user_id, kind);
 
 alter table public.transactions enable row level security;
 

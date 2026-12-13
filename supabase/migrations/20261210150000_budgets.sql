@@ -40,7 +40,9 @@ comment on column public.budgets.amount is
   'Limite em centavos; nulo = sem limite a partir de starts_month.';
 comment on column public.budgets.starts_month is 'Primeiro mês (YYYY-MM) em que o limite vale.';
 
-create index budgets_category_id_idx on public.budgets (category_id);
+-- Cobre a FK composta budgets_category_fkey (verificada ao apagar ou alterar uma categoria).
+create index budgets_category_id_user_id_category_kind_idx
+  on public.budgets (category_id, user_id, category_kind);
 
 alter table public.budgets enable row level security;
 
