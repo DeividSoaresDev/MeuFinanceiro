@@ -10,7 +10,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // Localmente, 2 workers: com o padrão (metade dos núcleos) o `next dev` compilando as rotas e
+  // vários Chromiums esgotavam a memória da máquina de 8 GB (ERR_INSUFFICIENT_RESOURCES e
+  // timeouts que pareciam falhas de teste).
+  workers: process.env.CI ? 1 : 2,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,

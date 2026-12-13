@@ -15,4 +15,12 @@ test("a página inicial carrega em português", async ({ page }) => {
   await expect(page).toHaveTitle("MeuFinanceiro");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.getByRole("heading", { level: 1, name: "MeuFinanceiro" })).toBeVisible();
+  // App pessoal: fora dos buscadores.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
+
+test("robots.txt bloqueia a indexação, sem passar pelo login", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain("Disallow: /");
 });

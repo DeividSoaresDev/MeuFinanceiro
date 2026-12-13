@@ -24,7 +24,11 @@ const display = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: "MeuFinanceiro",
-  description: "Gestão financeira pessoal",
+  description: "Controle pessoal de receitas e despesas: quanto recebeu, gastou e sobrou no mês.",
+  applicationName: "MeuFinanceiro",
+  // App pessoal, atrás de login: não indexar (ver também robots.ts).
+  robots: { index: false, follow: false },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

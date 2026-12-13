@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "cn";
 
 /**
@@ -26,13 +26,21 @@ export function Panel({
   headingLevel?: 2 | 3;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  // O título nomeia a seção: leitores de tela a anunciam como região ("Gastos por categoria").
+  const headingId = useId();
   return (
-    <Tag className={cn("rounded-xl border bg-card text-card-foreground", className)}>
+    <Tag
+      aria-labelledby={title ? headingId : undefined}
+      className={cn("rounded-xl border bg-card text-card-foreground", className)}
+    >
       {(title || action) && (
         <header className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6">
           <div className="grid gap-1">
             {title && (
-              <Heading className="text-[0.9375rem] leading-6 font-semibold tracking-tight">
+              <Heading
+                id={headingId}
+                className="text-[0.9375rem] leading-6 font-semibold tracking-tight"
+              >
                 {title}
               </Heading>
             )}
