@@ -9,9 +9,12 @@ computador), com dados na nuvem e protegido por login. Responde a três pergunta
 Não é um sistema bancário, empresarial nem de patrimônio. Simplicidade e confiabilidade vêm antes
 de qualquer funcionalidade nova.
 
-> **Status:** Etapa 1 aprovada. **Etapa 2 (controle financeiro) em andamento:** categorias
-> (criar, editar, reordenar, arquivar, restaurar, excluir) e movimentações (lançar, editar,
-> excluir, lista com busca, filtros e totais do período) prontas no código, com testes no PGlite.
+> **Status (2026-12-13):** Etapas 2 e 3 **implementadas no código**, aguardando os testes reais e
+> a aprovação. Categorias, movimentações, **painel**, **planejamento** (limites por categoria,
+> módulo `budgets`) e **histórico** prontos, com testes unitários e de banco (PGlite: 38
+> arquivos, 688 testes), E2E locais (32, desktop + celular) e `npm run build` passando.
+> `tests/e2e/real/dashboard-planning.spec.ts` escrito, **nunca executado**. Páginas de erro/404,
+> `robots.txt` e noindex prontos.
 > **Supabase de desenvolvimento:** projeto `MeuFinanceiro`, ref `mfeiuavpnmtgrdnnxskz`
 > (organização MeuFinanceiro, sa-east-1, PostgreSQL 17), vinculado pelo CLI. As seis migrações
 > foram aplicadas em 2026-12-12 (`db push`, sem erros; RLS, políticas e gatilhos conferidos no
@@ -20,9 +23,8 @@ de qualquer funcionalidade nova.
 > `/auth/confirmar`, senha mínima 10, confirmação de e-mail; "Require current password"
 > desligado, pois a redefinição de senha não tem a senha atual). Ainda não: modelos de e-mail do
 > repositório no remoto, nenhum login contra o Auth real, `.env.e2e.local` e
-> `npm run test:e2e:real` (prontos, nunca rodaram). Painel, limites e histórico são da
-> Etapa 3 (não iniciar sem aprovação). Não trate nenhuma funcionalidade como existente até que
-> esteja no repositório.
+> `npm run test:e2e:real` (prontos, nunca rodaram; exigem autorização). Não trate nenhuma
+> funcionalidade como existente até que esteja no repositório.
 
 ## Regra fundamental: sem saldo bancário
 
@@ -279,9 +281,9 @@ e autenticação) foi concluído e é reaproveitado. Novo planejamento:
 1. **Reestruturação e preparação** — escopo documentado, remoções, banco completo testado no
    PGlite, casca da navegação. _(concluída; aguardando aprovação)_
 2. **Controle financeiro** — lançar, editar, excluir; categorias; lista com busca e filtros;
-   Supabase de desenvolvimento (com autorização).
+   Supabase de desenvolvimento (com autorização). _(código pronto; faltam os E2E reais)_
 3. **Painel e planejamento** — painel do mês, gráficos, comparação, limites por categoria,
-   histórico.
+   histórico. _(código pronto; faltam os E2E reais e a aprovação)_
 4. **Finalização e testes** — E2E completos, isolamento real entre usuários, acessibilidade,
    desempenho, segurança.
 5. **Publicação** — Supabase de produção, migrações, Auth, tipos gerados, Vercel, testes reais

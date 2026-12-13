@@ -10,6 +10,11 @@
   publicável sem sessão) não lê nada; o schema `private` não é exposto.
 - `transactions.spec.ts` (desktop e celular): lançar, buscar, editar e excluir; criar e arquivar
   categoria; sincronização entre dois navegadores; B não vê nem abre (404) a movimentação de A.
+- `dashboard-planning.spec.ts` (desktop e celular): painel e histórico de um mês passado com
+  lançamentos fictícios (resultado = receitas − despesas, gastos por categoria, mês a mês,
+  comparação); limite de categoria (definir, aviso de 80%, ultrapassado, histórico do limite,
+  remover); o banco recusa limite em mês anterior. Cada projeto usa meses próprios e apaga o que
+  criou.
 
 ## Configuração (uma vez, só na sua máquina)
 
