@@ -12,9 +12,15 @@ de qualquer funcionalidade nova.
 > **Status:** Etapa 1 aprovada. **Etapa 2 (controle financeiro) em andamento:** categorias
 > (criar, editar, reordenar, arquivar, restaurar, excluir) e movimentações (lançar, editar,
 > excluir, lista com busca, filtros e totais do período) prontas no código, com testes no PGlite.
-> **Não existe projeto Supabase remoto ainda** (aguardando o usuário liberar uma vaga no plano
-> gratuito): nenhuma migração foi aplicada, nenhum login rodou contra um Auth real e os testes
-> `npm run test:e2e:real` estão prontos mas nunca rodaram. Painel, limites e histórico são da
+> **Supabase de desenvolvimento:** projeto `MeuFinanceiro`, ref `mfeiuavpnmtgrdnnxskz`
+> (organização MeuFinanceiro, sa-east-1, PostgreSQL 17), vinculado pelo CLI. As seis migrações
+> foram aplicadas em 2026-12-12 (`db push`, sem erros; RLS, políticas e gatilhos conferidos no
+> catálogo). `.env.local` aponta para ele. O projeto antigo `MeuFinanceiro-Dev`, de outra conta,
+> **não é usado**. Auth ajustado pelo painel (Site URL, URL de redirecionamento
+> `/auth/confirmar`, senha mínima 10, confirmação de e-mail; "Require current password"
+> desligado, pois a redefinição de senha não tem a senha atual). Ainda não: modelos de e-mail do
+> repositório no remoto, nenhum login contra o Auth real, `.env.e2e.local` e
+> `npm run test:e2e:real` (prontos, nunca rodaram). Painel, limites e histórico são da
 > Etapa 3 (não iniciar sem aprovação). Não trate nenhuma funcionalidade como existente até que
 > esteja no repositório.
 
@@ -122,8 +128,8 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 
 ### Banco de dados
 
-- Toda mudança de schema é uma nova migração SQL; nunca editar uma migração já aplicada (até
-  hoje nenhuma foi aplicada em banco algum).
+- Toda mudança de schema é uma nova migração SQL; nunca editar uma migração já aplicada (as seis
+  de `20261210…` estão aplicadas no Supabase de desenvolvimento desde 2026-12-12).
 - Nomes em inglês, `snake_case`, tabelas no plural. Textos de interface em português.
 - Chaves `uuid`; toda tabela com `created_at`/`updated_at`; tabelas de usuário com `user_id`.
 - Restrições no banco (`check`, `foreign key`, `not null`) além da validação Zod.
@@ -156,6 +162,9 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   meses anteriores; Supabase de desenvolvimento só no início da Etapa 2, com autorização
   específica; exclusão definitiva de movimentações com confirmação e registro no `audit_log`;
   sem MFA nesta versão.
+- **2026-12-12:** Supabase de desenvolvimento em conta nova: projeto `MeuFinanceiro`
+  (`mfeiuavpnmtgrdnnxskz`); migrações aplicadas com autorização. O `MeuFinanceiro-Dev`
+  (`nsptkwvcpjebbpmirsgd`, conta antiga) não deve ser usado, alterado, vinculado nem excluído.
 
 ## Modelo de dados
 
@@ -296,7 +305,11 @@ e autenticação) foi concluído e é reaproveitado. Novo planejamento:
 ## Ambiente
 
 - Windows 10, Node 24, npm 11, git. Docker **não** instalado. Supabase CLI 3 via `npx`
-  (configuração em `supabase/config.jsonc`). Comandos com `--linked`/remotos exigem aprovação.
+  (configuração em `supabase/config.jsonc`). Comandos com `--remote` exigem aprovação. No CLI 3
+  os comandos miram o banco local por padrão (passar `--remote`); leitura de SQL remoto com
+  `npx supabase db query --remote --read-only`. `config push` envia **todo** o `config.jsonc`
+  (inclui pooler e storage com valores de desenvolvimento local): rodar `config diff` antes e
+  não usar sem revisão.
 - Projeto em `C:\Projetos\MeuFinanceiro`, **fora do OneDrive**.
 - Next.js 16: antes de escrever código de framework, consultar `node_modules/next/dist/docs/`
   (ver `AGENTS.md`).
