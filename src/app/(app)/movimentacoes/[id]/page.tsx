@@ -10,7 +10,7 @@ import {
   getTransactionById,
 } from "@/modules/transactions";
 import { formatCalendarDate, todayInAppTimeZone } from "@/shared/lib/dates";
-import { formatMoney, toDecimalString } from "@/shared/lib/money";
+import { formatMoney, formatMoneyInput } from "@/shared/lib/money";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export const metadata: Metadata = { title: "Editar movimentação · MeuFinanceiro" };
@@ -52,7 +52,7 @@ async function EditTransactionContent({
         initial={{
           id: transaction.id,
           kind: transaction.kind,
-          amount: toDecimalString(transaction.amount).replace(".", ","),
+          amount: formatMoneyInput(transaction.amount),
           categoryId: transaction.categoryId,
           occurredOn: transaction.occurredOn,
           description: transaction.description ?? "",

@@ -19,7 +19,7 @@ import { Label } from "@/shared/ui/label";
 
 import {
   PAGE_SIZE,
-  filtersToSearchParams,
+  transactionsHref as hrefFor,
   hasExtraFilters,
   normalizeSearch,
   periodBounds,
@@ -27,13 +27,6 @@ import {
   type TransactionFilters,
 } from "../domain/filters";
 import type { TransactionKind } from "../domain/monthly-summary";
-
-const BASE = "/movimentacoes";
-
-export function hrefFor(filters: TransactionFilters): string {
-  const query = filtersToSearchParams(filters).toString();
-  return query ? `${BASE}?${query}` : BASE;
-}
 
 function monthLabel(month: YearMonth): string {
   const text = formatCalendarDate(firstDayOfMonth(month), { month: "long", year: "numeric" });

@@ -12,6 +12,7 @@ import {
   daysInMonth,
   firstDayOfMonth,
   formatCalendarDate,
+  formatYearMonth,
   isIsoDate,
   isYearMonth,
   isoDate,
@@ -306,6 +307,15 @@ describe("tipos de data (verificado pelo typecheck)", () => {
     // @ts-expect-error — é preciso validar com toYearMonth.
     const month: YearMonth = "2026-13";
     expect([date, month]).toHaveLength(2);
+  });
+});
+
+describe("formatYearMonth", () => {
+  it("formata o mês em pt-BR, em qualquer fuso da máquina", () => {
+    expect(formatYearMonth(ym("2026-12"))).toBe("dezembro de 2026");
+    expect(formatYearMonth(ym("2026-01"), "long", true)).toBe("Janeiro de 2026");
+    expect(formatYearMonth(ym("2026-03"), "short")).toBe("mar.");
+    expect(formatYearMonth(ym("2027-02"), "shortYear")).toBe("fev. 2027");
   });
 });
 

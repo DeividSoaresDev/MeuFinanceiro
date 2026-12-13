@@ -6,6 +6,7 @@ import {
   add,
   formatMoney,
   formatMoneyCompact,
+  formatMoneyInput,
   formatMoneyParts,
   percentOf,
   isCents,
@@ -90,6 +91,18 @@ describe("aritmética", () => {
     expect(() => subtract(c(Number.MIN_SAFE_INTEGER), c(1))).toThrow(RangeError);
     expect(() => multiply(MAX_CENTS, 2)).toThrow(RangeError);
     expect(() => sum([MAX_CENTS, c(1)])).toThrow(RangeError);
+  });
+});
+
+describe("formatMoneyInput", () => {
+  it.each([
+    [0, "0,00"],
+    [5, "0,05"],
+    [80_000, "800,00"],
+    [123_456, "1234,56"],
+  ])("%i → %s, e parseMoney lê de volta o mesmo valor", (value, expected) => {
+    expect(formatMoneyInput(c(value))).toBe(expected);
+    expect(parseMoney(formatMoneyInput(c(value)))).toBe(value);
   });
 });
 

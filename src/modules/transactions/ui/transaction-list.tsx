@@ -9,12 +9,12 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { Money } from "@/shared/ui/money";
 
 import type { TransactionList as TransactionListData } from "../application/queries";
-import { MAX_LIMIT, PAGE_SIZE, hasExtraFilters } from "../domain/filters";
+import { MAX_LIMIT, PAGE_SIZE, hasExtraFilters, transactionsHref } from "../domain/filters";
 import { TRANSACTION_KIND_LABEL, groupByDate, type Transaction } from "../domain/transaction";
 
-import { TransactionFiltersBar, hrefFor } from "./transaction-filters";
+import { TransactionFiltersBar } from "./transaction-filters";
 
-function dayLabel(date: IsoDate, today: IsoDate): string {
+export function dayLabel(date: IsoDate, today: IsoDate): string {
   if (date === today) return "Hoje";
   if (date === addDays(today, -1)) return "Ontem";
   const text = formatCalendarDate(date, { weekday: "long", day: "numeric", month: "long" });
@@ -95,7 +95,7 @@ export function TransactionList({
           ))}
           {hasMore && filters.limit < MAX_LIMIT && (
             <Link
-              href={hrefFor({ ...filters, limit: filters.limit + PAGE_SIZE })}
+              href={transactionsHref({ ...filters, limit: filters.limit + PAGE_SIZE })}
               scroll={false}
               className={buttonVariants({
                 variant: "outline",
@@ -116,7 +116,7 @@ export function TransactionList({
   );
 }
 
-function TransactionRow({ item, category }: { item: Transaction; category?: Category }) {
+export function TransactionRow({ item, category }: { item: Transaction; category?: Category }) {
   const categoryName = category?.name ?? "Categoria";
   const title = item.description ?? categoryName;
   const kindLabel = TRANSACTION_KIND_LABEL[item.kind];

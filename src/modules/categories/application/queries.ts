@@ -1,4 +1,6 @@
 // Leituras de categorias para as páginas (Server Components). Sempre atrás de requireUser().
+import { cache } from "react";
+
 import { requireUser } from "@/modules/auth";
 
 import { sortCategories, type Category } from "../domain/category";
@@ -21,8 +23,12 @@ export async function getCategoriesByKind(): Promise<CategoriesByKind> {
   return { expense: group("expense"), income: group("income") };
 }
 
-/** Todas as categorias (ativas e arquivadas), ordenadas: para filtros e para nomear lançamentos. */
-export async function getAllCategories(): Promise<Category[]> {
+/**
+ * Todas as categorias (ativas e arquivadas), ordenadas: para filtros e para nomear lançamentos.
+ * Memorizada por requisição (React `cache`): o painel e o planejamento pedem a lista em vários
+ * lugares e o banco é consultado uma vez só.
+ */
+export const getAllCategories = cache(async (): Promise<Category[]> => {
   const user = await requireUser();
   return sortCategories(await listCategories(user.id));
-}
+});

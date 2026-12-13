@@ -1,14 +1,14 @@
 // Acesso a public.transactions e às funções de busca. Sempre com o cliente da sessão (RLS).
 // O filtro por user_id é redundante com a RLS de propósito (defesa em profundidade).
 // Valores vindos do banco entram por toCents/toIsoDate, que validam.
-import { toIsoDate } from "@/shared/lib/dates";
+import { toIsoDate, toYearMonth, type IsoDate, type YearMonth } from "@/shared/lib/dates";
 import { DataAccessError, dbErrorKind, type DbErrorKind } from "@/shared/lib/db-errors";
 import { toCents, type Cents } from "@/shared/lib/money";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 import type { Database } from "@/shared/types/database.types";
 
-import { periodBounds, type TransactionFilters } from "../domain/filters";
-import type { TransactionKind } from "../domain/monthly-summary";
+import { PAGE_SIZE, periodBounds, type TransactionFilters } from "../domain/filters";
+import type { MonthlyCategoryTotal, TransactionKind } from "../domain/monthly-summary";
 import type { Transaction } from "../domain/transaction";
 import type { TransactionInput } from "../schemas";
 
@@ -87,6 +87,75 @@ export async function transactionTotals(filters: TransactionFilters): Promise<To
     }
   }
   return totals;
+}
+
+/** Receitas e despesas de um intervalo de datas (inclusive), somadas no banco. */
+export function totalsBetween(from: IsoDate, to: IsoDate): Promise<Totals> {
+  return transactionTotals({
+    period: { type: "range", from, to },
+    kind: null,
+    categoryId: null,
+    search: null,
+    limit: PAGE_SIZE,
+  });
+}
+
+/** O PostgREST devolve no máximo 1000 linhas por resposta: a leitura da view é paginada. */
+const VIEW_PAGE = 1000;
+
+/**
+ * Totais por mês, tipo e categoria (view monthly_category_totals) de `from` a `to`, inclusive.
+ * São poucas linhas (meses × categorias), mas a leitura percorre todas as páginas para nunca
+ * somar um conjunto cortado.
+ */
+export async function listMonthlyTotals(
+  userId: string,
+  from: YearMonth,
+  to: YearMonth,
+): Promise<MonthlyCategoryTotal[]> {
+  const supabase = await createSupabaseServerClient();
+  const rows: MonthlyCategoryTotal[] = [];
+  for (let offset = 0; ; offset += VIEW_PAGE) {
+    const { data, error } = await supabase
+      .from("monthly_category_totals")
+      .select("month, kind, category_id, total, transaction_count")
+      .eq("user_id", userId)
+      .gte("month", from)
+      .lte("month", to)
+      .order("month")
+      .order("kind")
+      .order("category_id")
+      .range(offset, offset + VIEW_PAGE - 1);
+    if (error) throw new DataAccessError("somar movimentações por mês", dbErrorKind(error));
+    for (const row of data) {
+      rows.push({
+        month: toYearMonth(row.month),
+        kind: row.kind,
+        categoryId: row.category_id,
+        total: toCents(row.total),
+        transactionCount: row.transaction_count,
+      });
+    }
+    if (data.length < VIEW_PAGE) return rows;
+  }
+}
+
+/** As movimentações mais recentes (data, depois ordem de registro). */
+export async function listRecentTransactions(
+  userId: string,
+  limit: number,
+): Promise<Transaction[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(COLUMNS)
+    .eq("user_id", userId)
+    .order("occurred_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(limit);
+  if (error) throw new DataAccessError("listar movimentações recentes", dbErrorKind(error));
+  return data.map(toTransaction);
 }
 
 export async function getTransaction(userId: string, id: string): Promise<Transaction | null> {

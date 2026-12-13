@@ -68,6 +68,14 @@ export function toDecimalString(value: Cents): string {
   return `${sign}${digits.slice(0, -2)}.${digits.slice(-2)}`;
 }
 
+/**
+ * Valor no formato de digitação dos campos de dinheiro (ex.: 123456 → "1234,56"), para
+ * preencher um formulário de edição. `parseMoney` lê de volta o mesmo valor.
+ */
+export function formatMoneyInput(value: Cents): string {
+  return toDecimalString(value).replace(".", ",");
+}
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 function currencyFormatter(currency: string): Intl.NumberFormat {

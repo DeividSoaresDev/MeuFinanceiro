@@ -254,6 +254,25 @@ export function lastDayOfMonth(value: YearMonth): IsoDate {
 // Exibição (camada de UI)
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * Mês em pt-BR: "long" → "dezembro de 2026"; "short" → "dez."; "shortYear" → "dez. 2026".
+ * `capitalize` põe a inicial maiúscula (início de título ou de rótulo).
+ */
+export function formatYearMonth(
+  value: YearMonth,
+  style: "long" | "short" | "shortYear" = "long",
+  capitalize = false,
+): string {
+  const first = firstDayOfMonth(value);
+  const text =
+    style === "long"
+      ? formatCalendarDate(first, { month: "long", year: "numeric" })
+      : style === "short"
+        ? formatCalendarDate(first, { month: "short" })
+        : `${formatCalendarDate(first, { month: "short" })} ${parseYearMonth(value).year}`;
+  return capitalize ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
 const calendarFormatters = new Map<string, Intl.DateTimeFormat>();
 
 /**

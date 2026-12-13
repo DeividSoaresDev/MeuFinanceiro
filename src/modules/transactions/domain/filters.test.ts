@@ -1,17 +1,49 @@
 import { describe, expect, it } from "vitest";
 
-import { toIsoDate } from "@/shared/lib/dates";
+import { toIsoDate, toYearMonth } from "@/shared/lib/dates";
 
 import {
   MAX_LIMIT,
   PAGE_SIZE,
   filtersToSearchParams,
   hasExtraFilters,
+  monthTransactionsHref,
   normalizeSearch,
   parseTransactionFilters,
   periodBounds,
   shiftMonth,
+  transactionsHref,
 } from "./filters";
+
+describe("transactionsHref / monthTransactionsHref", () => {
+  it("monta o endereço da lista só com o que difere do padrão", () => {
+    const filters = parseTransactionFilters({ mes: "2026-11", limite: "100" }, TODAY_FOR_HREF);
+    expect(transactionsHref(filters)).toBe("/movimentacoes?mes=2026-11&limite=100");
+  });
+
+  it("lista de um mês filtrada por tipo e categoria (links do painel e do histórico)", () => {
+    expect(
+      monthTransactionsHref(toYearMonth("2026-12"), {
+        kind: "expense",
+        categoryId: "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+      }),
+    ).toBe(
+      "/movimentacoes?mes=2026-12&tipo=despesa&categoria=3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    );
+    expect(monthTransactionsHref(toYearMonth("2026-12"))).toBe("/movimentacoes?mes=2026-12");
+  });
+
+  it("o endereço gerado volta aos mesmos filtros", () => {
+    const original = parseTransactionFilters(
+      { de: "2026-01-01", ate: "2026-03-31", tipo: "receita", busca: "bônus" },
+      TODAY_FOR_HREF,
+    );
+    const query = new URL(transactionsHref(original), "http://x").searchParams;
+    expect(parseTransactionFilters(Object.fromEntries(query), TODAY_FOR_HREF)).toEqual(original);
+  });
+});
+
+const TODAY_FOR_HREF = toIsoDate("2026-12-10");
 
 const TODAY = toIsoDate("2026-12-10");
 const ID = "3F2B8C1E-5D4A-4E6F-9A7B-1C2D3E4F5A6B";

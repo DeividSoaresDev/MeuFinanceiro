@@ -123,6 +123,31 @@ export function filtersToSearchParams(filters: TransactionFilters): URLSearchPar
   return params;
 }
 
+export const TRANSACTIONS_PATH = "/movimentacoes";
+
+/**
+ * Endereço da lista com estes filtros. Função pura (não fica no componente cliente) para que
+ * Server Components — a lista, o painel e o histórico — possam montar os mesmos links.
+ */
+export function transactionsHref(filters: TransactionFilters): string {
+  const query = filtersToSearchParams(filters).toString();
+  return query ? `${TRANSACTIONS_PATH}?${query}` : TRANSACTIONS_PATH;
+}
+
+/** Lista de um mês, opcionalmente só de um tipo e de uma categoria (links do painel e histórico). */
+export function monthTransactionsHref(
+  month: YearMonth,
+  options: { kind?: TransactionKind; categoryId?: string } = {},
+): string {
+  return transactionsHref({
+    period: { type: "month", month },
+    kind: options.kind ?? null,
+    categoryId: options.categoryId ?? null,
+    search: null,
+    limit: PAGE_SIZE,
+  });
+}
+
 /** Há algum filtro além do período? (para mostrar "Limpar filtros"). */
 export function hasExtraFilters(filters: TransactionFilters): boolean {
   return filters.kind !== null || filters.categoryId !== null || filters.search !== null;
