@@ -53,8 +53,10 @@ export default function HistoryPage({ searchParams }: PageProps<"/historico">) {
 }
 
 async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "searchParams">) {
+  // Ler a URL antes de "hoje": torna a renderização dinâmica (Cache Components).
+  const raw = await searchParams;
   const currentMonth = yearMonthOf(todayInAppTimeZone());
-  const params = parseHistoryParams(await searchParams, currentMonth);
+  const params = parseHistoryParams(raw, currentMonth);
   const months = recentMonths(params.end, params.length);
   const firstMonth = months[0] ?? params.end;
 

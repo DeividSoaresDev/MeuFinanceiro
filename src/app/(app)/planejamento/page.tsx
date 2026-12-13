@@ -39,8 +39,10 @@ export default function PlanningPage({ searchParams }: PageProps<"/planejamento"
 }
 
 async function PlanningContent({ searchParams }: Pick<PageProps<"/planejamento">, "searchParams">) {
+  // Ler a URL antes de "hoje": torna a renderização dinâmica (Cache Components).
+  const raw = await searchParams;
   const currentMonth = yearMonthOf(todayInAppTimeZone());
-  const requested = monthFromParam((await searchParams).mes, currentMonth);
+  const requested = monthFromParam(raw.mes, currentMonth);
   // Planejamento olha o mês atual e os anteriores; meses futuros não têm o que acompanhar.
   const month = requested > currentMonth ? currentMonth : requested;
   const overview = await getBudgetOverview(month);
