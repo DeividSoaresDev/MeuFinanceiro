@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -58,6 +59,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/painel">) {
 
 async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "searchParams">) {
   const params = await searchParams;
+  await io(); // "hoje" só no momento da requisição, nunca na pré-renderização
   const today = todayInAppTimeZone();
   const currentMonth = yearMonthOf(today);
   const requested = monthFromParam(params.mes, currentMonth);

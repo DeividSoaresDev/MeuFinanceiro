@@ -1,5 +1,6 @@
 import { CircleAlert, Info, OctagonAlert } from "lucide-react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -39,8 +40,9 @@ export default function PlanningPage({ searchParams }: PageProps<"/planejamento"
 }
 
 async function PlanningContent({ searchParams }: Pick<PageProps<"/planejamento">, "searchParams">) {
-  // Ler a URL antes de "hoje": torna a renderização dinâmica (Cache Components).
+  // "Hoje" só no momento da requisição, nunca na pré-renderização (Cache Components).
   const raw = await searchParams;
+  await io();
   const currentMonth = yearMonthOf(todayInAppTimeZone());
   const requested = monthFromParam(raw.mes, currentMonth);
   // Planejamento olha o mês atual e os anteriores; meses futuros não têm o que acompanhar.
