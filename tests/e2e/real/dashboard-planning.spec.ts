@@ -11,7 +11,7 @@ import {
   yearMonthOf,
 } from "../../../src/shared/lib/dates";
 
-import { readCredentials, uniqueToken, userClient } from "./support";
+import { expectNoHorizontalOverflow, readCredentials, uniqueToken, userClient } from "./support";
 
 type Client = Awaited<ReturnType<typeof userClient>>;
 
@@ -91,8 +91,7 @@ test("painel e histórico mostram só o que foi registrado no mês", async ({ pa
 
     // Os dados do gráfico também existem em tabela.
     const chart = page.getByRole("region", { name: "Receitas × despesas" });
-    await chart.getByText("Ver dados em tabela").click();
-    await expect(chart.getByRole("table")).toContainText(formatYearMonth(month, "long", true));
+    await expect(chart.locator("table")).toContainText(formatYearMonth(month, "long", true));
 
     // Histórico: o mês aparece na tabela mês a mês e na comparação.
     await page.goto(`/historico?ate=${month}&meses=3&a=${month}`);
@@ -103,6 +102,8 @@ test("painel e histórico mostram só o que foi registrado no mês", async ({ pa
     await expect(row).toContainText("1.250,00");
     const comparison = page.getByRole("region", { name: "Comparar meses" });
     await expect(comparison.getByRole("row", { name: /Resultado/ })).toContainText("1.250,00");
+    // Com dados, as duas tabelas largas aparecem: devem rolar dentro do quadro, não a página.
+    await expectNoHorizontalOverflow(page, "/historico com dados");
   } finally {
     await a.from("transactions").delete().in("id", ids);
   }

@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { expect, type Page } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../../../src/shared/types/database.types";
@@ -108,7 +109,12 @@ export async function findTestUsers(admin: SupabaseClient<Database>): Promise<st
   const ids: string[] = [];
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw new Error(`Falha ao listar usuários de teste (${error.code}).`);
+    if (error) {
+      // Código, status e tipo do erro: ajudam a diagnosticar sem expor a chave ou dados.
+      throw new Error(
+        `Falha ao listar usuários de teste (${error.code ?? error.name}, status ${error.status ?? "?"}: ${error.message}).`,
+      );
+    }
     for (const user of data.users) {
       if (user.email?.endsWith(`@${TEST_EMAIL_DOMAIN}`)) ids.push(user.id);
     }
@@ -123,6 +129,40 @@ export async function deleteTestUsers(admin: SupabaseClient<Database>) {
     const { error } = await admin.auth.admin.deleteUser(id);
     if (error) throw new Error(`Falha ao apagar usuário de teste (${error.code}).`);
   }
+}
+
+/**
+ * A página cabe na largura da janela, sem rolagem horizontal. No celular, rolagem horizontal
+ * desloca a área visível e faz toques caírem no elemento errado. Se falhar, a mensagem lista os
+ * elementos mais internos que passam da borda.
+ */
+export async function expectNoHorizontalOverflow(page: Page, label: string) {
+  const width = page.viewportSize()?.width ?? 0;
+  const { overflow, culprits } = await page.evaluate((viewport) => {
+    const extra = Math.max(0, document.documentElement.scrollWidth - viewport);
+    if (extra === 0) return { overflow: extra, culprits: [] };
+    // Ignora o que está dentro de um quadro com rolagem própria (overflow-x-auto): ali, passar
+    // da borda é o esperado e não estica a página.
+    const clipped = (el: Element) => {
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    const wide = [...document.querySelectorAll("body *")].filter(
+      (el) => el.getBoundingClientRect().right > viewport + 0.5 && !clipped(el),
+    );
+    const innermost = wide.filter((el) => !wide.some((o) => o !== el && el.contains(o)));
+    return {
+      overflow: extra,
+      culprits: innermost.slice(0, 5).map((el) => {
+        const cls = (el.getAttribute("class") ?? "").slice(0, 80);
+        const text = (el.textContent ?? "").trim().slice(0, 30);
+        return `<${el.tagName.toLowerCase()} class="${cls}"> "${text}"`;
+      }),
+    };
+  }, width);
+  expect(overflow, `${label}:\n${culprits.join("\n")}`).toBe(0);
 }
 
 /** Texto único por teste, para não colidir entre testes paralelos (desktop × celular). */

@@ -35,7 +35,8 @@ test("lançar, buscar, editar e excluir uma despesa", async ({ page }) => {
   await expect(row).toContainText("12,34");
 
   await row.click();
-  await expect(page).toHaveURL(/\/movimentacoes\/[0-9a-f-]{36}$/);
+  // A primeira visita à rota compila a página no `next dev`: mais tempo que o padrão de 5 s.
+  await expect(page).toHaveURL(/\/movimentacoes\/[0-9a-f-]{36}$/, { timeout: 20_000 });
   const form = page.getByRole("form", { name: "Editar movimentação" });
   await form.getByLabel("Valor").fill("56,78");
   await form.getByRole("button", { name: "Salvar" }).click();
@@ -57,6 +58,10 @@ test("lançar, buscar, editar e excluir uma despesa", async ({ page }) => {
 test("criar e arquivar uma categoria de despesa", async ({ page }) => {
   const name = uniqueToken("Cat");
   await page.goto("/categorias");
+  await page
+    .getByRole("region", { name: /Categorias de despesa/ })
+    .getByRole("button", { name: "Nova categoria" })
+    .click();
   const form = page.getByRole("form", { name: "Nova categoria de despesa" });
   await form.getByLabel("Nome").fill(name);
   await form.getByRole("button", { name: "Criar categoria" }).click();
@@ -90,6 +95,9 @@ test("outro usuário não vê nem abre a movimentação pela interface", async (
   await launchExpense(page, "7,00", marker);
   await search(page, marker);
   await page.getByRole("link", { name: new RegExp(marker) }).click();
+  // Esperar a navegação terminar: sem isso, page.url() ainda é o da lista.
+  await expect(page).toHaveURL(/\/movimentacoes\/[0-9a-f-]{36}$/, { timeout: 20_000 });
+  await expect(page.getByRole("form", { name: "Editar movimentação" })).toBeVisible();
   const privateUrl = page.url();
 
   const other = await browser.newContext({ storageState: storageStateFor("b") });
@@ -97,8 +105,15 @@ test("outro usuário não vê nem abre a movimentação pela interface", async (
     const bPage = await other.newPage();
     await search(bPage, marker);
     await expect(bPage.getByRole("link", { name: new RegExp(marker) })).toHaveCount(0);
-    const response = await bPage.goto(privateUrl);
-    expect(response?.status()).toBe(404);
+    // A página é transmitida em partes (Cache Components): o status HTTP já saiu 200 quando a
+    // leitura descobre que o registro não é de B. O que importa é o conteúdo: a mesma tela de
+    // "não encontrada" de um id inexistente, sem formulário nem dados de A.
+    await bPage.goto(privateUrl);
+    await expect(
+      bPage.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    ).toBeVisible({ timeout: 20_000 }); // a 1ª exibição compila a página de 404 no `next dev`
+    await expect(bPage.getByRole("form", { name: "Editar movimentação" })).toHaveCount(0);
+    await expect(bPage.getByText(marker)).toHaveCount(0);
   } finally {
     await other.close();
   }
