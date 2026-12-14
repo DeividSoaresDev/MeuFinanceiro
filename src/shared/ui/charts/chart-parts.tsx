@@ -85,7 +85,8 @@ export function ChartDataTable({
         <span className="group-open:hidden">Ver dados em tabela</span>
         <span className="hidden group-open:inline">Ocultar tabela</span>
       </summary>
-      <div className="mt-3 overflow-x-auto">
+      {/* relative: textos sr-only (absolutos) ficam presos ao quadro rolável, não à página. */}
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

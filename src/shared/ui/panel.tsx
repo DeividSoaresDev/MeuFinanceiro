@@ -31,7 +31,9 @@ export function Panel({
   return (
     <Tag
       aria-labelledby={title ? headingId : undefined}
-      className={cn("rounded-xl border bg-card text-card-foreground", className)}
+      // min-w-0: dentro de grid/flex, o painel não cresce até a largura mínima do conteúdo
+      // (tabelas largas rolam dentro dele, não a página).
+      className={cn("min-w-0 rounded-xl border bg-card text-card-foreground", className)}
     >
       {(title || action) && (
         <header className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6">

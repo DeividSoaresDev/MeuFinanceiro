@@ -21,9 +21,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
-  // O indicador de desenvolvimento fica no canto inferior esquerdo por padrão, em cima do
-  // seletor de tema da barra lateral. Só afeta `next dev`.
-  devIndicators: { position: "bottom-right" },
+  // Indicador ocioso do `next dev` desligado: em qualquer canto ele cobre um controle (seletor de
+  // tema na lateral, navegação inferior ou "Sair" no celular) e intercepta os toques dos E2E.
+  // Erros de compilação e de execução continuam aparecendo. Não afeta produção.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,5 +1,6 @@
 import { CalendarRange, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -38,7 +39,9 @@ const sumOf = (rows: readonly MonthlyCategoryTotal[]) => sum(rows.map((r) => r.t
 
 export default function HistoryPage({ searchParams }: PageProps<"/historico">) {
   return (
-    <div className="mx-auto grid max-w-5xl gap-6">
+    // grid-cols-1 = minmax(0, 1fr): sem isso, a coluna cresce até a largura mínima das tabelas
+    // (que rolam dentro de overflow-x-auto) e a página inteira ganha rolagem horizontal.
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6">
       <div className="grid gap-1">
         <h1 className="font-display text-3xl font-semibold tracking-tight">Histórico</h1>
         <p className="text-sm text-muted-foreground">
@@ -53,8 +56,9 @@ export default function HistoryPage({ searchParams }: PageProps<"/historico">) {
 }
 
 async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "searchParams">) {
-  // Ler a URL antes de "hoje": torna a renderização dinâmica (Cache Components).
+  // "Hoje" só no momento da requisição, nunca na pré-renderização (Cache Components).
   const raw = await searchParams;
+  await io();
   const currentMonth = yearMonthOf(todayInAppTimeZone());
   const params = parseHistoryParams(raw, currentMonth);
   const months = recentMonths(params.end, params.length);
@@ -90,7 +94,7 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "s
   const empty = rows.length === 0;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <HistoryControls params={params} currentMonth={currentMonth} categories={categories} />
 
       <section
@@ -140,14 +144,15 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "s
             />
           </Panel>
 
-          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <Panel
               className="lg:col-span-7"
               title="Mês a mês"
               description="Do mais recente para o mais antigo"
               headingLevel={2}
             >
-              <div className="overflow-x-auto">
+              {/* relative: os textos sr-only (absolutos) ficam presos ao quadro rolável. */}
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[28rem] text-sm">
                   <caption className="sr-only">
                     Receitas, despesas e resultado por mês, de {periodLabel}

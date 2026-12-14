@@ -6,7 +6,7 @@ import { Label } from "@/shared/ui/label";
 import { PERIOD_OPTIONS, type HistoryParams } from "./history-params";
 
 export const FIELD =
-  "h-11 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-10 sm:text-sm";
+  "h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-10 sm:text-sm";
 
 /** Filtros do histórico: formulário GET (a URL guarda a consulta; funciona sem JavaScript). */
 export function HistoryControls({
@@ -24,7 +24,7 @@ export function HistoryControls({
       method="get"
       action="/historico"
       aria-label="Filtros do histórico"
-      className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:grid-cols-[1fr_1fr_1.4fr_auto] sm:items-end"
+      className="grid grid-cols-1 gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end"
     >
       <div className="grid gap-1.5">
         <Label htmlFor="historico-ate">Até o mês</Label>

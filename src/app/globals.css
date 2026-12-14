@@ -205,6 +205,15 @@
   ::selection {
     background: color-mix(in oklab, var(--primary) 22%, transparent);
   }
+  /*
+   * Grid sem colunas definidas: uma coluna que pode encolher (minmax(0, 1fr)) em vez de "auto".
+   * Com "auto", a coluna cresce até a largura mínima do conteúdo (texto truncado, <select>,
+   * tabela larga) e a página ganha rolagem horizontal no celular. Qualquer grid-cols-* (camada
+   * utilities) continua valendo por cima. Verificado em tests/e2e/real/layout.spec.ts.
+   */
+  .grid:not(.grid-flow-col) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

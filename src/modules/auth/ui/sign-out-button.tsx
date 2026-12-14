@@ -8,9 +8,11 @@ import { signOutAction } from "../application/actions";
 export function SignOutButton() {
   return (
     <form action={signOutAction}>
-      <Button type="submit" variant="ghost" className="h-9 px-3">
+      {/* No celular, só o ícone (o texto continua para leitores de tela): o cabeçalho precisa
+          caber em 360 px sem rolagem horizontal. */}
+      <Button type="submit" variant="ghost" className="h-9 px-2.5 sm:px-3" title="Sair">
         <LogOut aria-hidden />
-        Sair
+        <span className="max-sm:sr-only">Sair</span>
       </Button>
     </form>
   );

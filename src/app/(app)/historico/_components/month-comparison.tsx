@@ -79,7 +79,8 @@ export function MonthComparisonSection({
   const byId = new Map(categories.map((c) => [c.id, c]));
 
   return (
-    <div className="grid gap-5">
+    // grid-cols-1 (minmax(0, 1fr)): a tabela abaixo rola dentro do quadro, não a página.
+    <div className="grid grid-cols-1 gap-5">
       <form
         method="get"
         action="/historico"
@@ -90,7 +91,8 @@ export function MonthComparisonSection({
         {params.end !== currentMonth && <input type="hidden" name="ate" value={params.end} />}
         {params.length !== 12 && <input type="hidden" name="meses" value={params.length} />}
         {params.categoryId && <input type="hidden" name="categoria" value={params.categoryId} />}
-        <div className="grid gap-1.5">
+        {/* min-w-0: o campo de mês tem largura mínima própria e esticava a página em 360 px. */}
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="comparar-a">Mês</Label>
           <input
             id="comparar-a"
@@ -102,7 +104,7 @@ export function MonthComparisonSection({
             className={FIELD}
           />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="comparar-b">Comparar com</Label>
           <input
             id="comparar-b"
@@ -119,7 +121,8 @@ export function MonthComparisonSection({
         </Button>
       </form>
 
-      <div className="overflow-x-auto">
+      {/* relative: os textos sr-only (absolutos) da tabela ficam presos ao quadro rolável. */}
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[30rem] text-sm">
           <caption className="sr-only">
             Comparação entre {formatYearMonth(params.compareA)} e {formatYearMonth(params.compareB)}

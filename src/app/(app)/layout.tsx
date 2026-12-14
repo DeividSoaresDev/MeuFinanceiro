@@ -16,15 +16,16 @@ import { BottomNav, CategoriesShortcut, SideNav } from "./_components/app-nav";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
+      {/* Precisa caber em 360 px sem rolagem horizontal (verificado em tests/e2e/real). */}
+      <header className="flex items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-6">
         <Link
           href={HOME_PATH}
-          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="MeuFinanceiro, painel"
         >
-          <Wordmark />
+          <Wordmark compact />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Suspense fallback={null}>
             <UserEmail />
           </Suspense>

@@ -79,7 +79,9 @@ export function TransactionFiltersBar({
   const visibleCategories = categories.filter((c) => !filters.kind || c.kind === filters.kind);
 
   return (
-    <div className="grid gap-3" aria-busy={pending || undefined}>
+    // grid-cols-1 (minmax(0, 1fr)) e min-w-0 nos campos: um <select> cresce até a opção mais
+    // longa (nome de categoria) e esticava a página no celular.
+    <div className="grid grid-cols-1 gap-3" aria-busy={pending || undefined}>
       {filters.period.type === "month" ? (
         <nav aria-label="Mês" className="flex items-center justify-between gap-2">
           <Link
@@ -121,9 +123,14 @@ export function TransactionFiltersBar({
         </div>
       )}
 
-      <form role="search" onSubmit={onSubmit} className="grid gap-3" key={hrefFor(filters)}>
+      <form
+        role="search"
+        onSubmit={onSubmit}
+        className="grid grid-cols-1 gap-3"
+        key={hrefFor(filters)}
+      >
         <div className="flex gap-2">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Label htmlFor={ids.search} className="sr-only">
               Buscar na descrição ou categoria
             </Label>
@@ -158,14 +165,18 @@ export function TransactionFiltersBar({
           </Button>
         </div>
 
-        <div id={`${ids.search}-mais`} hidden={!showMore} className="grid gap-3 sm:grid-cols-2">
+        <div
+          id={`${ids.search}-mais`}
+          hidden={!showMore}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
           <div className="grid gap-1.5">
             <Label htmlFor={ids.kind}>Tipo</Label>
             <select
               id={ids.kind}
               name="tipo"
               defaultValue={filters.kind ?? ""}
-              className="h-11 rounded-md border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
+              className="h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
             >
               <option value="">Receitas e despesas</option>
               <option value="expense">Só despesas</option>
@@ -178,7 +189,7 @@ export function TransactionFiltersBar({
               id={ids.category}
               name="categoria"
               defaultValue={filters.categoryId ?? ""}
-              className="h-11 rounded-md border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
+              className="h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
             >
               <option value="">Todas</option>
               {visibleCategories.map((c) => (

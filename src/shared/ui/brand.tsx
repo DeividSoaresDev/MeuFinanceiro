@@ -30,11 +30,23 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** `compact`: em telas muito estreitas, só o símbolo (o texto segue para leitores de tela). */
+export function Wordmark({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  compact?: boolean;
+}) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <BrandMark className="size-6" />
-      <span className="font-display text-[1.1875rem] font-semibold tracking-[-0.01em]">
+      <BrandMark className="size-6 shrink-0" />
+      <span
+        className={cn(
+          "font-display text-[1.1875rem] font-semibold tracking-[-0.01em]",
+          compact && "max-[23.75rem]:sr-only",
+        )}
+      >
         MeuFinanceiro
       </span>
     </span>
