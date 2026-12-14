@@ -27,10 +27,14 @@ export function dbErrorKind(error: DbError): DbErrorKind | null {
   }
 }
 
-/** Erro inesperado do banco: a mensagem não traz dados da pessoa nem detalhes internos. */
+/**
+ * Erro inesperado do banco: a mensagem não traz dados da pessoa. Leva só o código do erro
+ * (SQLSTATE ou PGRSTxxx), que não tem conteúdo do usuário e permite diagnosticar pelos logs.
+ */
 export class DataAccessError extends Error {
-  constructor(operation: string, kind: DbErrorKind | null) {
-    super(`Falha ao ${operation} (${kind ?? "desconhecido"}).`);
+  constructor(operation: string, kind: DbErrorKind | null, code?: string | null) {
+    const safeCode = code && /^[A-Z0-9]{5,8}$/.test(code) ? `, ${code}` : "";
+    super(`Falha ao ${operation} (${kind ?? "desconhecido"}${safeCode}).`);
     this.name = "DataAccessError";
   }
 }

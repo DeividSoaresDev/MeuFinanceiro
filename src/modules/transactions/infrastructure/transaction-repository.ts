@@ -14,6 +14,10 @@ import type { TransactionInput } from "../schemas";
 
 type Row = Database["public"]["Tables"]["transactions"]["Row"];
 const COLUMNS = "id, kind, amount, description, category_id, occurred_on";
+// Para ordenar o resultado de uma função (rpc) por uma coluna, o PostgREST exige que ela esteja
+// no select: sem isso, o Supabase real responde 42703 ("column transactions.created_at does not
+// exist"). O PGlite não tem PostgREST e não pega este caso; o E2E real pega.
+const LIST_COLUMNS = `${COLUMNS}, created_at`;
 
 function toTransaction(
   row: Pick<Row, "id" | "kind" | "amount" | "description" | "category_id" | "occurred_on">,
@@ -44,7 +48,7 @@ export type WriteResult = { ok: true } | { ok: false; reason: DbErrorKind };
 function writeResult(error: { code?: string | null } | null, operation: string): WriteResult {
   const kind = dbErrorKind(error);
   if (kind === null) return { ok: true };
-  if (kind === "other") throw new DataAccessError(operation, kind);
+  if (kind === "other") throw new DataAccessError(operation, kind, error?.code);
   return { ok: false, reason: kind };
 }
 
@@ -56,13 +60,13 @@ export async function listTransactions(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .rpc("filtered_transactions", rpcArgs(filters))
-    .select(COLUMNS)
+    .select(LIST_COLUMNS)
     .eq("user_id", userId)
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false })
     .order("id")
     .range(0, filters.limit); // limit + 1 linhas: a extra só indica que há mais
-  if (error) throw new DataAccessError("listar movimentações", dbErrorKind(error));
+  if (error) throw new DataAccessError("listar movimentações", dbErrorKind(error), error.code);
   const rows = data ?? [];
   return {
     items: rows.slice(0, filters.limit).map(toTransaction),
@@ -76,7 +80,7 @@ export type Totals = Record<TransactionKind, { total: Cents; count: number }>;
 export async function transactionTotals(filters: TransactionFilters): Promise<Totals> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("transaction_totals", rpcArgs(filters));
-  if (error) throw new DataAccessError("somar movimentações", dbErrorKind(error));
+  if (error) throw new DataAccessError("somar movimentações", dbErrorKind(error), error.code);
   const totals: Totals = {
     income: { total: toCents(0), count: 0 },
     expense: { total: toCents(0), count: 0 },
@@ -126,7 +130,9 @@ export async function listMonthlyTotals(
       .order("kind")
       .order("category_id")
       .range(offset, offset + VIEW_PAGE - 1);
-    if (error) throw new DataAccessError("somar movimentações por mês", dbErrorKind(error));
+    if (error) {
+      throw new DataAccessError("somar movimentações por mês", dbErrorKind(error), error.code);
+    }
     for (const row of data) {
       rows.push({
         month: toYearMonth(row.month),
@@ -154,7 +160,9 @@ export async function listRecentTransactions(
     .order("created_at", { ascending: false })
     .order("id")
     .limit(limit);
-  if (error) throw new DataAccessError("listar movimentações recentes", dbErrorKind(error));
+  if (error) {
+    throw new DataAccessError("listar movimentações recentes", dbErrorKind(error), error.code);
+  }
   return data.map(toTransaction);
 }
 
@@ -166,7 +174,7 @@ export async function getTransaction(userId: string, id: string): Promise<Transa
     .eq("user_id", userId)
     .eq("id", id)
     .maybeSingle();
-  if (error) throw new DataAccessError("ler movimentação", dbErrorKind(error));
+  if (error) throw new DataAccessError("ler movimentação", dbErrorKind(error), error.code);
   return data ? toTransaction(data) : null;
 }
 

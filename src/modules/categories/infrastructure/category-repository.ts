@@ -31,7 +31,7 @@ export type WriteResult = { ok: true } | { ok: false; reason: DbErrorKind };
 function writeResult(error: { code?: string | null } | null, operation: string): WriteResult {
   const kind = dbErrorKind(error);
   if (kind === null) return { ok: true };
-  if (kind === "other") throw new DataAccessError(operation, kind);
+  if (kind === "other") throw new DataAccessError(operation, kind, error?.code);
   return { ok: false, reason: kind };
 }
 
@@ -44,7 +44,7 @@ export async function listCategories(userId: string): Promise<Category[]> {
     .order("kind")
     .order("sort_order")
     .order("name");
-  if (error) throw new DataAccessError("listar categorias", dbErrorKind(error));
+  if (error) throw new DataAccessError("listar categorias", dbErrorKind(error), error.code);
   return data.map(toCategory);
 }
 

@@ -13,7 +13,7 @@ export type WriteResult = { ok: true } | { ok: false; reason: DbErrorKind };
 function writeResult(error: { code?: string | null } | null, operation: string): WriteResult {
   const kind = dbErrorKind(error);
   if (kind === null) return { ok: true };
-  if (kind === "other") throw new DataAccessError(operation, kind);
+  if (kind === "other") throw new DataAccessError(operation, kind, error?.code);
   return { ok: false, reason: kind };
 }
 
@@ -26,7 +26,7 @@ export async function listBudgetEntries(userId: string): Promise<BudgetEntry[]> 
     .eq("user_id", userId)
     .order("category_id")
     .order("starts_month");
-  if (error) throw new DataAccessError("listar limites", dbErrorKind(error));
+  if (error) throw new DataAccessError("listar limites", dbErrorKind(error), error.code);
   return data.map((row) => ({
     categoryId: row.category_id,
     startsMonth: toYearMonth(row.starts_month),
