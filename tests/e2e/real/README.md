@@ -9,12 +9,22 @@
   categoria de B, em todas as tabelas, na view e nas funções de busca/totais; visitante (chave
   publicável sem sessão) não lê nada; o schema `private` não é exposto.
 - `transactions.spec.ts` (desktop e celular): lançar, buscar, editar e excluir; criar e arquivar
-  categoria; sincronização entre dois navegadores; B não vê nem abre (404) a movimentação de A.
+  categoria; sincronização entre dois navegadores; B não vê nem abre a movimentação de A (recebe a
+  tela "Página não encontrada", sem formulário nem dados de A; o status HTTP já saiu 200 porque a
+  página é transmitida em partes).
+- `layout.spec.ts` (desktop e celular): todas as telas logadas abrem pelo menu e cabem na largura
+  (a do projeto e 360 px), sem rolagem horizontal, com uma categoria de nome no tamanho máximo e
+  os filtros abertos. No celular, rolagem horizontal desloca a área visível e faz toques caírem
+  no elemento errado.
 - `dashboard-planning.spec.ts` (desktop e celular): painel e histórico de um mês passado com
   lançamentos fictícios (resultado = receitas − despesas, gastos por categoria, mês a mês,
   comparação); limite de categoria (definir, aviso de 80%, ultrapassado, histórico do limite,
   remover); o banco recusa limite em mês anterior. Cada projeto usa meses próprios e apaga o que
   criou.
+
+Última execução completa: **2026-12-14, 23 de 23 passando** (setup, 12 testes no desktop, 3 deles
+de isolamento por API, 9 no celular e teardown; cerca de 1,5 min). Um worker só: os dois usuários são
+compartilhados e o plano gratuito tem limites de taxa.
 
 ## Configuração (uma vez, só na sua máquina)
 
