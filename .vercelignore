@@ -1,0 +1,15 @@
+# O deploy pelo CLI envia a pasta local: segredos e artefatos locais nunca sobem.
+.env*
+!.env.example
+.vercel
+.git
+node_modules
+.next
+test-results
+playwright-report
+blob-report
+coverage
+supabase/.temp
+supabase/.branches
+*.pem
+*.tsbuildinfo
