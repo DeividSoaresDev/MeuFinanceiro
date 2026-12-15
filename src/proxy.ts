@@ -25,6 +25,6 @@ export const config = {
   matcher: [
     // Tudo, exceto arquivos estáticos do Next, otimização de imagens, ícones e arquivos com
     // extensão de mídia/fonte (servidos sem sessão).
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|txt|xml|webm|mp4)$).*)",
   ],
 };
