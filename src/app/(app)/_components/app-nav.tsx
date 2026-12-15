@@ -62,7 +62,7 @@ function SideNavView({ className, pathname }: { className?: string; pathname: st
       <Link
         href={NEW_TRANSACTION_PATH}
         aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
-        className="mb-3 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="mb-3 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary btn-ink px-4 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Plus className="size-4" aria-hidden />
         Lançar
@@ -128,7 +128,7 @@ function BottomNavView({ className, pathname }: { className?: string; pathname: 
             href={NEW_TRANSACTION_PATH}
             aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
             aria-label="Lançar movimentação"
-            className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex size-12 items-center justify-center rounded-full bg-primary btn-ink text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <Plus className="size-6" aria-hidden />
           </Link>

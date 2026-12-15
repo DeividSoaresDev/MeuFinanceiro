@@ -121,6 +121,10 @@
   --note: #ecedf5;
   --note-line: #2b3a9f;
 
+  /* Relevo dos botões secundários (btn-paper). */
+  --paper-sheen: 55%;
+  --paper-shadow: color-mix(in oklab, #141c2b 16%, transparent);
+
   --chart-1: #2b3a9f;
   --chart-2: #c46a2b;
   --chart-3: #8a4f9e;
@@ -169,6 +173,9 @@
   --note: #18223a;
   --note-line: #8d9bfa;
 
+  --paper-sheen: 6%;
+  --paper-shadow: color-mix(in oklab, black 45%, transparent);
+
   --chart-1: #7c8cf2;
   --chart-2: #d9813f;
   --chart-3: #b57ad0;
@@ -214,6 +221,71 @@
    */
   .grid:not(.grid-flow-col) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Acabamento dos botões: "tinta em relevo" (talho-doce). A ação principal tem a tinta anil com
+ * leve gradiente, fio de luz no topo e sombra de impressão; ao pressionar, afunda no papel.
+ * As secundárias são papel sobre papel, com o mesmo fio de luz. Tudo derivado dos tokens
+ * (color-mix), então os dois temas e o contraste dos textos continuam os mesmos.
+ * No modo de alto contraste (forced-colors) o navegador descarta gradientes e sombras.
+ */
+@utility btn-ink {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 86%, white) 0%,
+    var(--primary) 52%,
+    color-mix(in oklab, var(--primary) 88%, black) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 24%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, black 22%, transparent),
+    0 1px 1px color-mix(in oklab, var(--foreground) 14%, transparent),
+    0 4px 10px -4px color-mix(in oklab, var(--primary) 55%, transparent);
+  transition-property: filter, box-shadow, transform, background-color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover {
+    filter: brightness(1.07) saturate(1.05);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
+      inset 0 -1px 0 color-mix(in oklab, black 22%, transparent),
+      0 1px 2px color-mix(in oklab, var(--foreground) 16%, transparent),
+      0 8px 18px -6px color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+
+  &:active {
+    filter: brightness(0.97);
+    box-shadow:
+      inset 0 2px 4px color-mix(in oklab, black 28%, transparent),
+      0 1px 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+}
+
+@utility btn-paper {
+  background-image: linear-gradient(
+    180deg,
+    var(--card) 0%,
+    color-mix(in oklab, var(--card) 70%, var(--background)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white var(--paper-sheen), transparent),
+    0 1px 1px var(--paper-shadow);
+  transition-property: filter, box-shadow, transform, background-color, border-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--foreground) 28%, var(--border));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white var(--paper-sheen), transparent),
+      0 3px 8px -4px var(--paper-shadow);
+  }
+
+  &:active {
+    box-shadow: inset 0 1px 3px var(--paper-shadow);
   }
 }
 
