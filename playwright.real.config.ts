@@ -26,18 +26,26 @@ export default defineConfig({
   projects: [
     { name: "setup", testMatch: /users\.setup\.ts/, teardown: "teardown" },
     { name: "teardown", testMatch: /users\.teardown\.ts/ },
+    // Cadastro/confirmação e recuperação de senha com B (recria B e troca a senha dele): roda
+    // antes dos demais, que usam a sessão nova de B.
+    {
+      name: "auth",
+      testMatch: /auth-flows\.spec\.ts/,
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"] },
+    },
     {
       name: "desktop",
       testMatch: /.*\.spec\.ts/,
-      dependencies: ["setup"],
+      testIgnore: /auth-flows\.spec\.ts/,
+      dependencies: ["auth"],
       use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/a.json" },
     },
     {
       name: "mobile",
       testMatch: /.*\.spec\.ts/,
-      testIgnore: /isolation\.spec\.ts/, // só API: uma vez basta
-
-      dependencies: ["setup"],
+      testIgnore: [/isolation\.spec\.ts/, /auth-flows\.spec\.ts/], // isolamento é só API: 1 vez
+      dependencies: ["auth"],
       use: { ...devices["Pixel 7"], storageState: "tests/e2e/.auth/a.json" },
     },
   ],
