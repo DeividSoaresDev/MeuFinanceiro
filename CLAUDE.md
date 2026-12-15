@@ -18,7 +18,11 @@ de qualquer funcionalidade nova.
 > publicado** em https://meufinanceiro-chi.vercel.app (Vercel Hobby, `gru1`, deploy pelo CLI)
 > com o Supabase de produção `MeuFinanceiro-Prod` (`bylvhjvssxuwtqhiztkj`, gratuito,
 > sa-east-1; ref e senha do banco em `.env.prod.local`). Migrações aplicadas após dry-run, Auth
-> configurado, `test:e2e:prod-url` 40/40, logs sem 5xx. Falta: conferir à mão cadastro,
+> configurado, `test:e2e:prod-url` 40/40, logs sem 5xx. **Novo deploy em 2026-12-15** (commit
+> `a4beb5c`: botões em relevo e fundo de cédula nas telas de acesso, com a correção do proxy para
+> `.webm`/`.mp4`): `test:e2e:prod-url` 40/40 contra a URL publicada, mídias servidas com 200;
+> antes, `check` (723), `test:e2e`/`test:e2e:prod` (40) e `test:e2e:real:prod` (28 + 1 pulado)
+> passando. Falta: conferir à mão cadastro,
 > e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
 > (ver `docs/DEPLOY.md`). Sem repositório git remoto.
 > Máquina com disco quase cheio (1,5–2,7 GB livres; o pagefile cresce com a memória): rodar os
@@ -218,6 +222,11 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   daltonismo; tabela de dados acessível; o desenho (Recharts, `*-plot.tsx`) é carregado sob demanda e só no cliente
   (`next/dynamic` com `ssr: false`), com esqueleto do mesmo tamanho.
 - Ícones de categoria monocromáticos (`CategoryIcon`, módulo `categories`).
+- Botões: `btn-ink` (ação principal) e `btn-paper` (secundárias), utilitários em `globals.css`
+  derivados dos tokens ("tinta em relevo").
+- Telas de acesso: `BanknoteBackdrop` (gravura de cédula fictícia em `public/media/`, vídeo em
+  loop; só a imagem com "reduzir movimento"). Arquivo estático novo com extensão fora do
+  `matcher` de `src/proxy.ts` é redirecionado para o login: incluir a extensão lá.
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).
 - Celular primeiro: navegação inferior com botão de lançamento; lateral no desktop.
 
