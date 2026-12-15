@@ -8,6 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
+const PROD_SERVER = process.env.E2E_SERVER === "prod";
 
 export default defineConfig({
   testDir: "./tests/e2e/real",
@@ -40,11 +41,15 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], storageState: "tests/e2e/.auth/a.json" },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: baseURL,
-    // Nunca reaproveitar um servidor já aberto: ele poderia estar sem .env.local ou com outro.
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  // Nunca reaproveitar um servidor já aberto: ele poderia estar sem .env.local ou com outro.
+  // E2E_SERVER=prod (npm run test:e2e:real:prod): build de produção (CSP, cookies Secure, HSTS).
+  webServer: PROD_SERVER
+    ? {
+        command: "npm run build && npm run start",
+        url: baseURL,
+        reuseExistingServer: false,
+        timeout: 600_000,
+        env: { APP_URL: baseURL },
+      }
+    : { command: "npm run dev", url: baseURL, reuseExistingServer: false, timeout: 120_000 },
 });

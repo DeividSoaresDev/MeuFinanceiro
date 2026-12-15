@@ -4,7 +4,18 @@ test("respostas trazem os cabeçalhos de segurança", async ({ request }) => {
   const response = await request.get("/entrar");
   const headers = response.headers();
   expect(headers["x-frame-options"]).toBe("DENY");
-  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  const csp = headers["content-security-policy"] ?? "";
+  for (const directive of [
+    "default-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ]) {
+    expect(csp).toContain(directive);
+  }
+  expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["x-powered-by"]).toBeUndefined();

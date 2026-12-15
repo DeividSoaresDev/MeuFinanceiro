@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
+const PROD_SERVER = process.env.E2E_SERVER === "prod";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -26,10 +27,20 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // E2E_SERVER=prod (npm run test:e2e:prod): build de produção, com a CSP, os cookies Secure e o
+  // HSTS de produção. Padrão: `next dev`.
+  webServer: PROD_SERVER
+    ? {
+        command: "npm run build && npm run start",
+        url: baseURL,
+        reuseExistingServer: false,
+        timeout: 600_000,
+        env: { APP_URL: baseURL },
+      }
+    : {
+        command: "npm run dev",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });
