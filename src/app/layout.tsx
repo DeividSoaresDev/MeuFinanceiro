@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { Bodoni_Moda, IBM_Plex_Sans } from "next/font/google";
 
 import { ThemeScript } from "@/shared/ui/theme-script";
 import { TooltipProvider } from "@/shared/ui/tooltip";
@@ -14,8 +14,9 @@ const sans = IBM_Plex_Sans({
   display: "swap",
 });
 
-// Números de destaque (resultado do mês, totais): Source Serif 4, eco da tipografia das cédulas.
-const display = Source_Serif_4({
+// Títulos, marca e números de destaque: Bodoni Moda, a didone das cédulas e títulos de crédito.
+// Eixo opsz: traços finos ficam mais robustos nos tamanhos pequenos.
+const display = Bodoni_Moda({
   variable: "--font-display",
   subsets: ["latin"],
   axes: ["opsz"],
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f4" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ea" },
     { media: "(prefers-color-scheme: dark)", color: "#0f1622" },
   ],
 };

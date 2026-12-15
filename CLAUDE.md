@@ -203,11 +203,12 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 
 ## Identidade visual
 
-- Direção "papel-moeda": papel frio `#f4f6f4`, tinta `#16212b`, anil `#3346b8`; tema escuro
-  "tinta noturna" `#0f1622`. Tokens em `src/app/globals.css`; usar sempre os tokens
-  (`bg-card`, `text-positive`…), nunca hex.
-- Fontes: IBM Plex Sans na interface e tabelas; Source Serif 4 só para valores em destaque e a
-  marca. Guilloché (`Guilloche`) é o elemento de assinatura: **um por tela, no cartão de
+- Direção "papel-moeda" (evoluída em 2026-12-15 para "gravura em papel de algodão"): papel
+  `#f2f1ea`, cartões `#fbfaf6` (nunca branco puro), tinta `#141c2b`, anil `#2b3a9f` como acento
+  raro; tema escuro "tinta noturna" `#0f1622`, texto `#ebe9e1`. Tokens em `src/app/globals.css`;
+  usar sempre os tokens (`bg-card`, `text-positive`…), nunca hex.
+- Fontes: IBM Plex Sans na interface e tabelas; Bodoni Moda (didone das cédulas, eixo `opsz`)
+  só para títulos, valores em destaque e a marca. Guilloché (`Guilloche`) é o elemento de assinatura: **um por tela, no cartão de
   Resultado do mês**.
 - Cor nunca é o único sinal: sinal +/−, ícone ou texto sempre junto. Vermelho só para o que exige
   atenção (limite ultrapassado, erro, resultado negativo).

@@ -5,8 +5,9 @@
 /*
  * Identidade visual do MeuFinanceiro — direção "papel-moeda".
  *
- * Papel frio, tinta azul-ardósia e anil (a cor das gravuras de segurança das cédulas).
- * Contrastes verificados (WCAG): textos ≥ 5,4:1 nos dois temas; bordas de campos ≥ 3:1.
+ * Papel de algodão (levemente quente, nunca branco puro), tinta de gravura e anil profundo
+ * (a cor das gravuras de segurança das cédulas). O anil é acento raro: ação principal, foco,
+ * cédula. Contrastes verificados (WCAG): textos ≥ 5,4:1 nos dois temas; bordas de campos ≥ 3:1.
  * Paleta de gráficos validada para daltonismo (protan/deutan/tritan) nos dois temas.
  * O tema escuro é escolhido, não invertido: "tinta noturna", azul profundo em vez de preto.
  */
@@ -18,7 +19,7 @@
 @custom-variant dark (&:is(.dark *):not(.light, .light *));
 
 @theme inline {
-  /* Tipografia: IBM Plex Sans (interface, tabelas) + Source Serif 4 (números de destaque). */
+  /* Tipografia: IBM Plex Sans (interface, tabelas) + Bodoni Moda (títulos, marca, valores). */
   --font-sans: var(--font-sans);
   --font-heading: var(--font-sans);
   --font-display: var(--font-display);
@@ -91,24 +92,24 @@
   color-scheme: light;
   --radius: 0.5rem;
 
-  --background: #f4f6f4; /* papel */
-  --foreground: #16212b; /* tinta */
-  --card: #ffffff;
-  --card-foreground: #16212b;
-  --popover: #ffffff;
-  --popover-foreground: #16212b;
-  --primary: #3346b8; /* anil */
-  --primary-foreground: #ffffff;
-  --secondary: #e9ece9;
-  --secondary-foreground: #16212b;
-  --muted: #eceeeb;
-  --muted-foreground: #5a6670;
-  --accent: #e9ecf9;
-  --accent-foreground: #2a3a9e;
+  --background: #f2f1ea; /* papel de algodão */
+  --foreground: #141c2b; /* tinta de gravura */
+  --card: #fbfaf6; /* nunca branco puro */
+  --card-foreground: #141c2b;
+  --popover: #fbfaf6;
+  --popover-foreground: #141c2b;
+  --primary: #2b3a9f; /* anil de gravura */
+  --primary-foreground: #fbfaf6;
+  --secondary: #e8e6dd;
+  --secondary-foreground: #141c2b;
+  --muted: #eae8e0;
+  --muted-foreground: #565f6b;
+  --accent: #e6e8f5;
+  --accent-foreground: #24318c;
   --destructive: #b03a2e;
-  --border: #d5dbd6; /* réguas */
-  --input: #7e8983; /* borda de campos: ≥ 3:1 */
-  --ring: #3346b8;
+  --border: #d9d6cb; /* réguas */
+  --input: #7a817c; /* borda de campos: ≥ 3:1 */
+  --ring: #2b3a9f;
 
   --positive: #17734f;
   --negative: #b03a2e;
@@ -117,38 +118,38 @@
   --negative-soft: #f8e6e3;
   --warning-soft: #f6ecd6;
 
-  --note: #eef0fa;
-  --note-line: #3346b8;
+  --note: #ecedf5;
+  --note-line: #2b3a9f;
 
-  --chart-1: #3346b8;
+  --chart-1: #2b3a9f;
   --chart-2: #c46a2b;
   --chart-3: #8a4f9e;
   --chart-4: #138a62;
-  --chart-grid: #e3e7e4;
+  --chart-grid: #e4e1d7;
 
-  --sidebar: #eef1ee;
-  --sidebar-foreground: #16212b;
-  --sidebar-primary: #3346b8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2e7e3;
-  --sidebar-accent-foreground: #16212b;
-  --sidebar-border: #d5dbd6;
-  --sidebar-ring: #3346b8;
+  --sidebar: #ebe9e1;
+  --sidebar-foreground: #141c2b;
+  --sidebar-primary: #2b3a9f;
+  --sidebar-primary-foreground: #fbfaf6;
+  --sidebar-accent: #e0ddd2;
+  --sidebar-accent-foreground: #141c2b;
+  --sidebar-border: #d9d6cb;
+  --sidebar-ring: #2b3a9f;
 }
 
 .dark {
   color-scheme: dark;
 
   --background: #0f1622; /* tinta noturna */
-  --foreground: #e6ebef;
+  --foreground: #ebe9e1;
   --card: #151f2d;
-  --card-foreground: #e6ebef;
+  --card-foreground: #ebe9e1;
   --popover: #1a2535;
-  --popover-foreground: #e6ebef;
+  --popover-foreground: #ebe9e1;
   --primary: #8d9bfa;
   --primary-foreground: #0f1622;
   --secondary: #1f2a3a;
-  --secondary-foreground: #e6ebef;
+  --secondary-foreground: #ebe9e1;
   --muted: #1b2533;
   --muted-foreground: #97a3af;
   --accent: #1e2a44;
@@ -175,11 +176,11 @@
   --chart-grid: #233042;
 
   --sidebar: #0c121c;
-  --sidebar-foreground: #e6ebef;
+  --sidebar-foreground: #ebe9e1;
   --sidebar-primary: #8d9bfa;
   --sidebar-primary-foreground: #0f1622;
   --sidebar-accent: #1a2535;
-  --sidebar-accent-foreground: #e6ebef;
+  --sidebar-accent-foreground: #ebe9e1;
   --sidebar-border: #222d3d;
   --sidebar-ring: #8d9bfa;
 }
