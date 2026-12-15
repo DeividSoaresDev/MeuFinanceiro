@@ -21,7 +21,9 @@ export default defineConfig({
     baseURL,
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
-    trace: "retain-on-failure",
+    // Trace só dos que falham, sem o filme de capturas de tela (grava em disco durante todo
+    // teste; as fotografias do DOM bastam para diagnosticar e ocupam bem menos).
+    trace: { mode: "retain-on-failure", screenshots: false, snapshots: true },
   },
   projects: [
     { name: "setup", testMatch: /users\.setup\.ts/, teardown: "teardown" },

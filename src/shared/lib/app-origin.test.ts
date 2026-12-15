@@ -23,6 +23,22 @@ describe("resolveAppOrigin", () => {
     expect(() =>
       resolveAppOrigin({ appUrl: "não é url", host: null, nodeEnv: "production" }),
     ).toThrow(AppOriginConfigError);
+    // "localhost" só no nome de um domínio de verdade continua exigindo https.
+    expect(() =>
+      resolveAppOrigin({
+        appUrl: "http://localhost.exemplo.test",
+        host: null,
+        nodeEnv: "production",
+      }),
+    ).toThrow(AppOriginConfigError);
+  });
+
+  it("em produção aceita http só para o próprio computador (build local com next start)", () => {
+    for (const appUrl of ["http://localhost:3000", "http://127.0.0.1:3000"]) {
+      expect(resolveAppOrigin({ appUrl, host: "atacante.exemplo", nodeEnv: "production" })).toBe(
+        appUrl,
+      );
+    }
   });
 
   it.each([

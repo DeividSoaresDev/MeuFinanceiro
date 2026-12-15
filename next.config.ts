@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
   // tema na lateral, navegação inferior ou "Sair" no celular) e intercepta os toques dos E2E.
   // Erros de compilação e de execução continuam aparecendo. Não afeta produção.
   devIndicators: false,
+  experimental: {
+    // Sem cache do Turbopack em disco no `next dev` (.next/dev/cache, centenas de MB): os E2E
+    // sobem um servidor novo a cada execução e a máquina de desenvolvimento tem pouco disco
+    // livre. O cache do build continua (a Vercel o reaproveita entre deploys).
+    turbopackFileSystemCacheForDev: false,
+  },
   turbopack: {
     rules: {
       "*.css": {

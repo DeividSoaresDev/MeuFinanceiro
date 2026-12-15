@@ -6,7 +6,8 @@
 // token a esse domínio. A lista de URLs permitidas do Supabase também barra isso, mas não deve ser
 // a única defesa.
 //
-// - APP_URL definida: é a origem, sempre (obrigatória em produção, com https).
+// - APP_URL definida: é a origem, sempre (obrigatória em produção, com https; http só para
+//   localhost, no build de produção rodando na própria máquina).
 // - Sem APP_URL fora de produção: só localhost/127.0.0.1 da própria requisição (para usar
 //   portas diferentes no desenvolvimento); qualquer outro host cai em http://localhost:3000.
 
@@ -34,7 +35,10 @@ export function resolveAppOrigin(input: {
     } catch {
       throw new AppOriginConfigError("APP_URL não é uma URL válida.");
     }
-    if (url.protocol !== "https:" && !(url.protocol === "http:" && !production)) {
+    // http só fora de produção ou, em produção, no próprio computador (build local testado com
+    // `next start`). APP_URL é configuração do servidor, nunca vem da requisição.
+    const loopback = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && (!production || loopback))) {
       throw new AppOriginConfigError("APP_URL deve usar https em produção.");
     }
     return url.origin;
