@@ -170,6 +170,12 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - **2026-12-12:** Supabase de desenvolvimento em conta nova: projeto `MeuFinanceiro`
   (`mfeiuavpnmtgrdnnxskz`); migrações aplicadas com autorização. O `MeuFinanceiro-Dev`
   (`nsptkwvcpjebbpmirsgd`, conta antiga) não deve ser usado, alterado, vinculado nem excluído.
+- **2026-12-14:** Etapas 2 e 3 **aprovadas**. Autorização para executar as Etapas 4 e 5 até a
+  publicação sem pedir aprovação entre etapas: correções, segurança, testes, commits, push,
+  configuração e deploy nas contas já disponíveis. Continuam proibidos: custos (planos pagos,
+  domínio, serviços contratados), exclusão de dados reais ou de projetos, reset de banco, uso do
+  projeto antigo, segredos no Git ou no navegador. Migrações de produção só aditivas, após
+  inspeção e dry-run. Credencial ausente: não contornar; seguir com o resto e relatar.
 
 ## Modelo de dados
 
