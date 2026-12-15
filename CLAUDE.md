@@ -25,7 +25,9 @@ de qualquer funcionalidade nova.
 > antes, `check` (723), `test:e2e`/`test:e2e:prod` (40) e `test:e2e:real:prod` (28 + 1 pulado)
 > passando. Falta: conferir à mão cadastro,
 > e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
-> (ver `docs/DEPLOY.md`). Sem repositório git remoto.
+> (ver `docs/DEPLOY.md`). Repositório remoto **privado** no GitHub desde 2026-12-15:
+> https://github.com/DeividSoaresDev/MeuFinanceiro (`origin`, `main`). A Vercel não está ligada
+> a ele: o deploy continua pelo CLI.
 > Máquina com disco quase cheio (1,5–2,7 GB livres; o pagefile cresce com a memória): rodar os
 > E2E reais de preferência com `test:e2e:real:prod`.
 > **Supabase de desenvolvimento:** projeto `MeuFinanceiro`, ref `mfeiuavpnmtgrdnnxskz`
