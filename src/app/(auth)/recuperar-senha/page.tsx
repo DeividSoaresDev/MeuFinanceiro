@@ -15,7 +15,10 @@ export default function ForgotPasswordPage() {
       </AuthHeading>
       <ForgotPasswordForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link href={SIGN_IN_PATH} className="text-primary underline-offset-4 hover:underline">
+        <Link
+          href={SIGN_IN_PATH}
+          className="text-primary underline underline-offset-4 hover:decoration-2"
+        >
           Voltar para entrar
         </Link>
       </p>

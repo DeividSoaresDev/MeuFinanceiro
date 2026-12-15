@@ -16,6 +16,13 @@ import { BottomNav, CategoriesShortcut, SideNav } from "./_components/app-nav";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* Atalho de teclado (WCAG 2.4.1): o primeiro Tab oferece pular cabeçalho e menu. */}
+      <a
+        href="#conteudo"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Pular para o conteúdo
+      </a>
       {/* Precisa caber em 360 px sem rolagem horizontal (verificado em tests/e2e/real). */}
       <header className="flex items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-6">
         <Link
@@ -38,7 +45,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <aside className="hidden w-60 shrink-0 border-r p-4 md:block">
           <SideNav className="sticky top-4" />
         </aside>
-        <main className="min-w-0 flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-10">{children}</main>
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className="min-w-0 flex-1 px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-10"
+        >
+          {children}
+        </main>
       </div>
       <BottomNav className="md:hidden" />
     </div>

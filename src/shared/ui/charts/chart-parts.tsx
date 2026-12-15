@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { type Cents, formatMoney, formatMoneyCompact, isCents } from "@/shared/lib/money";
 
 import { Money } from "../money";
+import { ScrollableTable } from "../scrollable-table";
 
 /**
  * Peças comuns dos gráficos. Regras (ver identidade visual):
@@ -85,8 +86,7 @@ export function ChartDataTable({
         <span className="group-open:hidden">Ver dados em tabela</span>
         <span className="hidden group-open:inline">Ocultar tabela</span>
       </summary>
-      {/* relative: textos sr-only (absolutos) ficam presos ao quadro rolável, não à página. */}
-      <div className="relative mt-3 overflow-x-auto">
+      <ScrollableTable label={caption} className="mt-3">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -119,7 +119,7 @@ export function ChartDataTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollableTable>
     </details>
   );
 }

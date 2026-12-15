@@ -25,6 +25,7 @@ import { AreaTrendChart } from "@/shared/ui/charts/area-trend-chart";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Money } from "@/shared/ui/money";
 import { Panel } from "@/shared/ui/panel";
+import { ScrollableTable } from "@/shared/ui/scrollable-table";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { HistoryControls } from "./_components/history-controls";
@@ -151,8 +152,7 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "s
               description="Do mais recente para o mais antigo"
               headingLevel={2}
             >
-              {/* relative: os textos sr-only (absolutos) ficam presos ao quadro rolável. */}
-              <div className="relative overflow-x-auto">
+              <ScrollableTable label="Tabela mês a mês">
                 <table className="w-full min-w-[28rem] text-sm">
                   <caption className="sr-only">
                     Receitas, despesas e resultado por mês, de {periodLabel}
@@ -198,7 +198,7 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "s
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollableTable>
             </Panel>
 
             <Panel

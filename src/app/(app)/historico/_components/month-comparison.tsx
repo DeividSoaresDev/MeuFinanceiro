@@ -15,6 +15,7 @@ import { ZERO_CENTS } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Money } from "@/shared/ui/money";
+import { ScrollableTable } from "@/shared/ui/scrollable-table";
 
 import { FIELD } from "./history-controls";
 import type { HistoryParams } from "./history-params";
@@ -121,8 +122,7 @@ export function MonthComparisonSection({
         </Button>
       </form>
 
-      {/* relative: os textos sr-only (absolutos) da tabela ficam presos ao quadro rolável. */}
-      <div className="relative overflow-x-auto">
+      <ScrollableTable label="Tabela de comparação">
         <table className="w-full min-w-[30rem] text-sm">
           <caption className="sr-only">
             Comparação entre {formatYearMonth(params.compareA)} e {formatYearMonth(params.compareB)}
@@ -185,7 +185,7 @@ export function MonthComparisonSection({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollableTable>
       {ids.length > 0 && (
         <p className="text-xs text-muted-foreground">
           Linhas abaixo do resultado: despesas por categoria, das que mais mudaram entre os dois

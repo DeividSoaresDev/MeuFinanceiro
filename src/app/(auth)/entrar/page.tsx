@@ -18,7 +18,10 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
       </Suspense>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Ainda não tem conta?{" "}
-        <Link href={SIGN_UP_PATH} className="text-primary underline-offset-4 hover:underline">
+        <Link
+          href={SIGN_UP_PATH}
+          className="text-primary underline underline-offset-4 hover:decoration-2"
+        >
           Criar conta
         </Link>
       </p>
