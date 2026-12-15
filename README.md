@@ -41,14 +41,28 @@ Sem `.env.local` o app abre como visitante (páginas públicas; login avisa que 
 ```bash
 npm run check          # lint + typecheck + formatação + testes unitários e de banco (PGlite)
 npm run test:tz        # testes unitários em 4 fusos horários
-npm run test:e2e       # E2E sem banco (desktop e celular); sobe o next dev sozinho
+npm run test:e2e       # E2E sem banco (desktop e celular), inclui axe (WCAG A/AA) e cabeçalhos
 npm run test:e2e:real  # E2E contra o Supabase de desenvolvimento (ver tests/e2e/real/README.md)
 npm run build          # build de produção
+
+# As mesmas suítes contra o build de produção (next build + next start): CSP, HSTS e cookies
+# Secure de produção. Recomendado nesta máquina: usa menos memória que o next dev.
+npm run test:e2e:prod
+npm run test:e2e:real:prod
+# Depois de publicar: E2E públicos (sem conta, sem e-mail) contra a URL publicada.
+npm run test:e2e:prod-url -- https://<projeto>.vercel.app
 ```
 
 Os testes de banco rodam as migrações num PostgreSQL em WASM (PGlite), um arquivo por vez para
 caber em 8 GB de RAM. Limitações em [`tests/db/README.md`](./tests/db/README.md): passar aqui não
 substitui os testes contra o Supabase real.
+
+O que os testes cobrem, além das funcionalidades: acessibilidade automática (axe-core, WCAG 2.2
+A/AA, temas claro e escuro, em todas as telas públicas e logadas, com dados, diálogo e 404),
+teclado (login, atalho "Pular para o conteúdo"), nenhuma rolagem horizontal em 360 px, nenhum
+erro de console nem violação da CSP, isolamento entre usuários pela API e pela interface,
+cadastro com confirmação e recuperação de senha contra o Auth real (o link é gerado pela Admin
+API: a entrega do e-mail em si só pode ser conferida à mão, ver `docs/DEPLOY.md`).
 
 ## Banco de dados
 
@@ -59,20 +73,17 @@ substitui os testes contra o Supabase real.
 - Modelos de e-mail do Auth em `supabase/templates/` (assuntos em `supabase/config.jsonc`). Num
   projeto hospedado eles precisam ser colados no painel (Authentication → Emails).
 
-## Publicação (Vercel)
+## Publicação (Supabase de produção + Vercel)
 
-Checklist para quando a publicação for autorizada (Etapa 5):
+Roteiro completo, com comandos e verificações: [`docs/DEPLOY.md`](./docs/DEPLOY.md). Resumo:
 
-1. **Supabase de produção** (projeto separado do de desenvolvimento): aplicar as migrações;
-   em Authentication → URL Configuration, _Site URL_ = domínio de produção (https) e _Redirect
-   URL_ = `https://<domínio>/auth/confirmar`; senha mínima 10; confirmação de e-mail ligada;
-   "Secure password change" ligado e "Require current password" desligado; colar os modelos de
-   e-mail e assuntos; configurar SMTP próprio (o envio padrão do Supabase tem limite baixo).
-2. **Vercel**: importar o repositório (framework Next.js, comandos padrão). Variáveis de ambiente
-   de produção: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `APP_URL`
-   (https, obrigatória em produção). **Nunca** a secret/service_role key.
-3. **Depois do primeiro deploy**: cadastro com confirmação de e-mail, login, recuperação de senha,
-   lançar/editar/excluir, limites e histórico, no celular e no computador; conferir cabeçalhos de
-   segurança e o `robots.txt`.
-4. Pontos em aberto (ver `CLAUDE.md`): limite de tentativas de login por IP (o Auth vê o IP do
-   servidor) e CSP completa com nonce.
+1. **Supabase de produção** em projeto separado (`MeuFinanceiro-Prod`), migrações com dry-run,
+   Auth (Site URL, redirect `/auth/confirmar`, confirmação de e-mail, senha mínima 10), modelos
+   de e-mail de `supabase/templates/` e, para cadastros de outras pessoas, SMTP próprio.
+2. **Vercel** (Hobby, domínio `*.vercel.app`, região `gru1`): só `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `APP_URL` (https). **Nunca** a secret/service_role key.
+3. **Depois do deploy**: `npm run test:e2e:prod-url -- <url>` e o roteiro manual (cadastro com o
+   seu e-mail, login, recuperação, lançamentos, limites, histórico, no celular e no computador).
+
+Segurança que já vem do código: CSP sem origens externas, HSTS, COOP, cookies `httpOnly` e
+`Secure`, limite de tentativas no login/cadastro/recuperação, RLS em todas as tabelas, `noindex`.

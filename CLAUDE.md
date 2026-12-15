@@ -9,14 +9,17 @@ computador), com dados na nuvem e protegido por login. Responde a três pergunta
 Não é um sistema bancário, empresarial nem de patrimônio. Simplicidade e confiabilidade vêm antes
 de qualquer funcionalidade nova.
 
-> **Status (2026-12-14):** Etapas 2 e 3 **implementadas e verificadas contra o Supabase real**,
-> aguardando a aprovação. Categorias, movimentações, painel, planejamento (módulo `budgets`) e
-> histórico prontos. Passando: `npm run check` (PGlite: 38 arquivos, 688 testes), `test:tz`
-> (4 fusos), E2E locais (32), **`npm run test:e2e:real` (23 de 23, desktop + celular)** e
-> `npm run build`. A primeira execução real achou e corrigiu: ordenação da lista via rpc
-> (42703, `created_at` fora do select), relógio lido na pré-renderização (`io()`) e rolagem
-> horizontal no celular (cabeçalho, grids, `sr-only` em tabelas, selects). Agora coberto por
-> `tests/e2e/real/layout.spec.ts`. Páginas de erro/404, `robots.txt` e noindex prontos.
+> **Status (2026-12-14):** Etapas 2 e 3 **aprovadas**. **Etapa 4 concluída**: limite de
+> tentativas (auth), CSP/HSTS/COOP, auditoria WCAG 2.2 A/AA com axe em todas as telas (temas
+> claro e escuro), cadastro com confirmação e recuperação de senha contra o Auth real, gráficos
+> sob demanda. Passando: `npm run check` (42 arquivos, 723 testes), `test:tz` (4 fusos),
+> `test:e2e` e `test:e2e:prod` (40), `test:e2e:real:prod` (28 + 1 pulado de propósito) e
+> `npm run build`; `supabase db advisors`/`issues` sem problemas de segurança. **Etapa 5 em
+> andamento**: roteiro em `docs/DEPLOY.md`, `vercel.json` e `test:e2e:prod-url` prontos;
+> faltam o projeto Supabase de produção (criação bloqueada aguardando liberação), o login da
+> Vercel (`npx vercel login`, credencial do dono) e o deploy. Sem repositório git remoto.
+> Máquina com disco quase cheio (1,5–2,7 GB livres; o pagefile cresce com a memória): rodar os
+> E2E reais de preferência com `test:e2e:real:prod`.
 > **Supabase de desenvolvimento:** projeto `MeuFinanceiro`, ref `mfeiuavpnmtgrdnnxskz`
 > (organização MeuFinanceiro, sa-east-1, PostgreSQL 17), vinculado pelo CLI. As seis migrações
 > foram aplicadas em 2026-12-12 (`db push`, sem erros; RLS, políticas e gatilhos conferidos no
@@ -261,11 +264,19 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - Respostas neutras no cadastro e na recuperação; erros do Auth em pt-BR; `?next=` passa por
   `safeRedirectPath`. `/auth/confirmar` aceita `token_hash` e `code`.
 
-### Pontos de atenção para a publicação (Etapa 5)
+### Proteções de produção (decididas na Etapa 4)
 
-- Login e cadastro passam pelo servidor: o limite por IP do Supabase Auth vê o IP do servidor.
-  Avaliar CAPTCHA (Turnstile) ou limite próprio.
-- CSP com nonce/hash (por causa do `ThemeScript` inline).
+- **Limite de tentativas** (`auth/application/auth-throttle.ts`, janela deslizante em memória por
+  instância): login 30/15 min por IP e 8 falhas/15 min por e-mail (acerto zera); cadastro 5/h
+  por IP; recuperação 5/h por IP e 3/h por e-mail. IP de `x-real-ip`/`x-forwarded-for` (Vercel).
+  Aproximado entre instâncias; o limite do Supabase Auth continua por trás. CAPTCHA (Turnstile)
+  não ligado: exige conta Cloudflare; ligar no Supabase Auth se o cadastro abrir ao público.
+- **CSP sem nonce** (`shared/lib/security-headers.ts`): o Next 16 documenta nonce como
+  incompatível com Partial Prerendering. Só `'self'` (+ `'unsafe-inline'` para scripts/estilos
+  inline do Next, ThemeScript e Recharts), `connect-src 'self'` (o navegador não fala com o
+  Supabase), `object-src 'none'`, `frame-ancestors 'none'`, `upgrade-insecure-requests`. HSTS
+  só em produção. Qualquer recurso externo novo exige mudar a CSP e o teste dela.
+- `APP_URL` http só é aceita em produção para localhost (build local com `next start`).
 
 ## Fronteiras entre módulos
 
@@ -289,31 +300,34 @@ Histórico anterior (planejamento, ambiente, núcleo técnico, identidade visual
 e autenticação) foi concluído e é reaproveitado. Novo planejamento:
 
 1. **Reestruturação e preparação** — escopo documentado, remoções, banco completo testado no
-   PGlite, casca da navegação. _(concluída; aguardando aprovação)_
+   PGlite, casca da navegação. _(concluída)_
 2. **Controle financeiro** — lançar, editar, excluir; categorias; lista com busca e filtros;
-   Supabase de desenvolvimento (com autorização). _(concluída e verificada no Supabase real em
-   2026-12-14; aguardando aprovação)_
+   Supabase de desenvolvimento (com autorização). _(concluída, verificada no Supabase real e
+   aprovada em 2026-12-14)_
 3. **Painel e planejamento** — painel do mês, gráficos, comparação, limites por categoria,
-   histórico. _(concluída e verificada no Supabase real em 2026-12-14; aguardando aprovação)_
+   histórico. _(concluída, verificada no Supabase real e aprovada em 2026-12-14)_
 4. **Finalização e testes** — E2E completos, isolamento real entre usuários, acessibilidade,
-   desempenho, segurança.
+   desempenho, segurança. _(concluída em 2026-12-14)_
 5. **Publicação** — Supabase de produção, migrações, Auth, tipos gerados, Vercel, testes reais
-   entre dispositivos.
+   entre dispositivos. _(em andamento: ver `docs/DEPLOY.md`)_
 
 ## Comandos
 
-| Comando                             | O que faz                                                  |
-| ----------------------------------- | ---------------------------------------------------------- |
-| `npm run dev`                       | Servidor de desenvolvimento (http://localhost:3000)        |
-| `npm run lint`                      | ESLint                                                     |
-| `npm run typecheck`                 | `next typegen` + `tsc --noEmit`                            |
-| `npm run format:check`              | Prettier (verificação); `npm run format` corrige           |
-| `npm test`                          | Vitest (`src/**`, `eslint-rules/`, `tests/db/` com PGlite) |
-| `npm run test:tz`                   | Suíte unitária em 4 fusos horários                         |
-| `npm run test:e2e`                  | Playwright (desktop + celular), sobe o `next dev` sozinho  |
-| `npm run test:e2e:real`             | E2E contra o Supabase de desenvolvimento (usuários A e B)  |
-| `npm run check`                     | lint + typecheck + formatação + testes unitários           |
-| `npx supabase migration new <nome>` | Cria migração vazia (local; nada remoto)                   |
+| Comando                              | O que faz                                                  |
+| ------------------------------------ | ---------------------------------------------------------- |
+| `npm run dev`                        | Servidor de desenvolvimento (http://localhost:3000)        |
+| `npm run lint`                       | ESLint                                                     |
+| `npm run typecheck`                  | `next typegen` + `tsc --noEmit`                            |
+| `npm run format:check`               | Prettier (verificação); `npm run format` corrige           |
+| `npm test`                           | Vitest (`src/**`, `eslint-rules/`, `tests/db/` com PGlite) |
+| `npm run test:tz`                    | Suíte unitária em 4 fusos horários                         |
+| `npm run test:e2e`                   | Playwright (desktop + celular), sobe o `next dev` sozinho  |
+| `npm run test:e2e:real`              | E2E contra o Supabase de desenvolvimento (usuários A e B)  |
+| `npm run test:e2e:prod`              | E2E locais contra o build de produção (`next start`)       |
+| `npm run test:e2e:real:prod`         | E2E reais contra o build de produção                       |
+| `npm run test:e2e:prod-url -- <url>` | E2E públicos (sem conta) contra a URL publicada            |
+| `npm run check`                      | lint + typecheck + formatação + testes unitários           |
+| `npx supabase migration new <nome>`  | Cria migração vazia (local; nada remoto)                   |
 
 ## Ambiente
 

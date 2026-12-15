@@ -21,6 +21,7 @@
     "test:e2e:real": "playwright test --config playwright.real.config.ts",
     "test:e2e:prod": "node scripts/e2e-prod.mjs",
     "test:e2e:real:prod": "node scripts/e2e-prod.mjs --config playwright.real.config.ts",
+    "test:e2e:prod-url": "node scripts/e2e-url.mjs",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test"
   },
   "dependencies": {
