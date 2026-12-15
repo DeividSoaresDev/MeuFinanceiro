@@ -23,6 +23,12 @@ import {
   signUpSchema,
 } from "../schemas";
 
+import {
+  allowPasswordResetAttempt,
+  allowSignInAttempt,
+  allowSignUpAttempt,
+  recordSignInResult,
+} from "./auth-throttle";
 import { requestOrigin } from "./request-origin";
 import { requireUser } from "./require-user";
 
@@ -36,8 +42,10 @@ const RESET_SENT =
 export async function signInAction(input: unknown): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
+  if (!(await allowSignInAttempt(parsed.data.email))) return { ok: false, formError: RATE_LIMITED };
 
   const { errorCode } = await auth.signInWithPassword(parsed.data.email, parsed.data.password);
+  recordSignInResult(parsed.data.email, !errorCode);
   if (errorCode) return { ok: false, formError: authErrorMessage(errorCode) };
 
   redirect(safeRedirectPath(parsed.data.next, HOME_PATH));
@@ -46,6 +54,7 @@ export async function signInAction(input: unknown): Promise<ActionResult> {
 export async function signUpAction(input: unknown): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
+  if (!(await allowSignUpAttempt())) return { ok: false, formError: RATE_LIMITED };
 
   const origin = await requestOrigin();
   const { errorCode, hasSession } = await auth.signUpWithPassword({
@@ -66,6 +75,10 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
 export async function requestPasswordResetAction(input: unknown): Promise<ActionResult> {
   const parsed = passwordResetRequestSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
+  // O aviso de limite não revela se o e-mail existe: vale para qualquer e-mail.
+  if (!(await allowPasswordResetAttempt(parsed.data.email))) {
+    return { ok: false, formError: RATE_LIMITED };
+  }
 
   const origin = await requestOrigin();
   const next = encodeURIComponent(RESET_PASSWORD_PATH);

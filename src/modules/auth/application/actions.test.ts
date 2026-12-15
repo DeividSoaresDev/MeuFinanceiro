@@ -12,6 +12,9 @@ const gateway = vi.hoisted(() => ({
   exchangeAuthCode: vi.fn(),
 }));
 const requireUser = vi.hoisted(() => vi.fn());
+// IP do visitante (o limite de tentativas é por IP): cada teste usa um próprio, para os
+// contadores (em memória, compartilhados pelo módulo) não se misturarem.
+const client = vi.hoisted(() => ({ ip: "198.51.100.1", next: 1 }));
 
 class RedirectSignal extends Error {
   constructor(readonly to: string) {
@@ -23,6 +26,9 @@ vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new RedirectSignal(to);
   },
+}));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-real-ip": client.ip }),
 }));
 vi.mock("../infrastructure/auth-gateway", () => gateway);
 vi.mock("./request-origin", () => ({ requestOrigin: async () => "http://localhost:3000" }));
@@ -51,6 +57,8 @@ async function redirectOf(promise: Promise<unknown>): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  client.next += 1;
+  client.ip = `198.51.100.${client.next}`;
   for (const fn of Object.values(gateway)) fn.mockResolvedValue({ errorCode: null });
   gateway.signUpWithPassword.mockResolvedValue({ errorCode: null, hasSession: false });
   requireUser.mockResolvedValue({ id: "u1", email: null });
@@ -157,6 +165,70 @@ describe("requestPasswordResetAction", () => {
       ok: false,
       formError: /Muitas tentativas/,
     });
+  });
+});
+
+describe("limite de tentativas", () => {
+  it("login: 8 falhas seguidas para o mesmo e-mail bloqueiam, mesmo vindo de outro IP", async () => {
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: "invalid_credentials" });
+    const attempt = { email: "alvo@exemplo.test", password: "errada" };
+    for (let i = 0; i < 8; i++) {
+      expect(await signInAction(attempt)).toMatchObject({ formError: /inválidos/ });
+    }
+    client.ip = "203.0.113.200";
+    expect(await signInAction(attempt)).toMatchObject({
+      ok: false,
+      formError: /Muitas tentativas/,
+    });
+    expect(gateway.signInWithPassword).toHaveBeenCalledTimes(8); // a bloqueada não chega ao Auth
+    // Outro e-mail, do mesmo IP, continua podendo entrar.
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: null });
+    expect(await redirectOf(signInAction({ email: "outro@exemplo.test", password: "x" }))).toBe(
+      "/painel",
+    );
+  });
+
+  it("login certo zera as falhas daquele e-mail", async () => {
+    const attempt = { email: "zera@exemplo.test", password: "x" };
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: "invalid_credentials" });
+    for (let i = 0; i < 7; i++) await signInAction(attempt);
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: null });
+    await redirectOf(signInAction(attempt));
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: "invalid_credentials" });
+    for (let i = 0; i < 7; i++) {
+      expect(await signInAction(attempt)).toMatchObject({ formError: /inválidos/ });
+    }
+  });
+
+  it("login: 30 tentativas do mesmo IP bloqueiam a 31ª, qualquer que seja o e-mail", async () => {
+    gateway.signInWithPassword.mockResolvedValue({ errorCode: "invalid_credentials" });
+    for (let i = 0; i < 30; i++) await signInAction({ email: `u${i}@exemplo.test`, password: "x" });
+    expect(await signInAction({ email: "nova@exemplo.test", password: "x" })).toMatchObject({
+      formError: /Muitas tentativas/,
+    });
+  });
+
+  it("cadastro: 5 por IP por hora", async () => {
+    const input = (n: number) => ({
+      displayName: "Ana",
+      email: `c${n}@exemplo.test`,
+      password: PASSWORD,
+      passwordConfirmation: PASSWORD,
+    });
+    for (let i = 0; i < 5; i++) expect((await signUpAction(input(i))).ok).toBe(true);
+    expect(await signUpAction(input(5))).toMatchObject({ ok: false, formError: /Muitas/ });
+    expect(gateway.signUpWithPassword).toHaveBeenCalledTimes(5);
+  });
+
+  it("recuperação: 3 por e-mail por hora, com a mesma resposta para qualquer e-mail", async () => {
+    for (let i = 0; i < 3; i++) {
+      expect((await requestPasswordResetAction({ email: "rec@exemplo.test" })).ok).toBe(true);
+    }
+    client.ip = "203.0.113.201";
+    expect(await requestPasswordResetAction({ email: "rec@exemplo.test" })).toMatchObject({
+      formError: /Muitas tentativas/,
+    });
+    expect(gateway.sendPasswordResetEmail).toHaveBeenCalledTimes(3);
   });
 });
 
