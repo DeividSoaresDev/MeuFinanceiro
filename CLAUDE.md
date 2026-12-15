@@ -20,7 +20,8 @@ de qualquer funcionalidade nova.
 > sa-east-1; ref e senha do banco em `.env.prod.local`). Migrações aplicadas após dry-run, Auth
 > configurado, `test:e2e:prod-url` 40/40, logs sem 5xx. **Novo deploy em 2026-12-15** (commit
 > `a4beb5c`: botões em relevo e fundo de cédula nas telas de acesso, com a correção do proxy para
-> `.webm`/`.mp4`): `test:e2e:prod-url` 40/40 contra a URL publicada, mídias servidas com 200;
+> `.webm`/`.mp4`), e de novo com `5612903` (palco de boas-vindas em entrar e criar conta):
+> `test:e2e:prod-url` 40/40 contra a URL publicada, mídias servidas com 200;
 > antes, `check` (723), `test:e2e`/`test:e2e:prod` (40) e `test:e2e:real:prod` (28 + 1 pulado)
 > passando. Falta: conferir à mão cadastro,
 > e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
