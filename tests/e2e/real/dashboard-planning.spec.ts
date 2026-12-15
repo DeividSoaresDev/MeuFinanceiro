@@ -91,6 +91,8 @@ test("painel e histórico mostram só o que foi registrado no mês", async ({ pa
 
     // Os dados do gráfico também existem em tabela.
     const chart = page.getByRole("region", { name: "Receitas × despesas" });
+    // O desenho (Recharts) chega sob demanda, depois da página: precisa aparecer.
+    await expect(chart.locator("svg.recharts-surface").first()).toBeVisible({ timeout: 20_000 });
     await expect(chart.locator("table")).toContainText(formatYearMonth(month, "long", true));
 
     // Histórico: o mês aparece na tabela mês a mês e na comparação.

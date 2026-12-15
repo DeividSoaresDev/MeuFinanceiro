@@ -39,6 +39,7 @@ setup("prepara os usuários de teste A e B", async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto("/entrar");
+    await expect(page.getByLabel("E-mail")).toHaveCount(1); // a página chega em partes
     await page.getByLabel("E-mail").fill(credentials[key].email);
     await page.getByLabel("Senha").fill(credentials[key].password);
     await page.getByRole("button", { name: "Entrar" }).click();

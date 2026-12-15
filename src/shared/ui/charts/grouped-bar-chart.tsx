@@ -1,18 +1,11 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
 
 import type { Cents } from "@/shared/lib/money";
 
-import { ClientOnly } from "../client-only";
 import { Skeleton } from "../skeleton";
-import {
-  type ChartSeries,
-  ChartDataTable,
-  ChartLegend,
-  ChartTooltipCard,
-  moneyTick,
-} from "./chart-parts";
+import { type ChartSeries, ChartDataTable, ChartLegend } from "./chart-parts";
 
 export type GroupedBarRow = {
   /** Rótulo curto do eixo, ex.: "dez.". */
@@ -22,7 +15,12 @@ export type GroupedBarRow = {
   values: Readonly<Record<string, Cents>>;
 };
 
-const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 12 };
+// Recharts sob demanda e só no navegador: mede o contêiner e cria IDs com Math.random() (não dá
+// para pré-renderizar), e é o maior pacote do app. O esqueleto reserva o mesmo espaço.
+const GroupedBarPlot = dynamic(() => import("./grouped-bar-plot").then((m) => m.GroupedBarPlot), {
+  ssr: false,
+  loading: () => <Skeleton className="size-full rounded-lg" />,
+});
 
 /**
  * Barras agrupadas por período (ex.: receitas × despesas por mês).
@@ -41,69 +39,11 @@ export function GroupedBarChart({
   description: string;
   height?: number;
 }) {
-  const data = rows.map((row) => ({ label: row.label, ...row.values }));
-
   return (
     <div className="grid gap-4">
       <ChartLegend series={series} />
       <div role="img" aria-label={description} style={{ height }}>
-        <ClientOnly fallback={<Skeleton className="size-full rounded-lg" />}>
-          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height }}>
-            <BarChart
-              data={data}
-              barGap={2}
-              barCategoryGap="28%"
-              margin={{ top: 4, right: 4, bottom: 0, left: 4 }}
-            >
-              <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={{ stroke: "var(--border)" }}
-                tick={AXIS_TICK}
-                tickMargin={8}
-              />
-              <YAxis
-                width={72}
-                tickLine={false}
-                axisLine={false}
-                tick={AXIS_TICK}
-                tickFormatter={moneyTick}
-                tickCount={4}
-              />
-              <Tooltip
-                cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-                isAnimationActive={false}
-                content={({ active, label }) => {
-                  const row = active ? rows.find((r) => r.label === label) : undefined;
-                  if (!row) return null;
-                  return (
-                    <ChartTooltipCard
-                      title={row.fullLabel}
-                      rows={series.flatMap((s) => {
-                        const value = row.values[s.key];
-                        return value === undefined
-                          ? []
-                          : [{ key: s.key, label: s.label, color: s.color, value }];
-                      })}
-                    />
-                  );
-                }}
-              />
-              {series.map((s) => (
-                <Bar
-                  key={s.key}
-                  dataKey={s.key}
-                  name={s.label}
-                  fill={s.color}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={22}
-                  isAnimationActive={false}
-                />
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-        </ClientOnly>
+        <GroupedBarPlot rows={rows} series={series} height={height} />
       </div>
       <ChartDataTable
         caption={description}

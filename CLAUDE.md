@@ -208,7 +208,8 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - Valores: componente `Money` (sinal U+2212; tons `neutral`, `flow` e `result`);
   `formatMoneyCompact` só em eixos e espaços estreitos.
 - Gráficos (`src/shared/ui/charts`): paleta `--chart-1..4` em ordem fixa, validada para
-  daltonismo; tabela de dados acessível; renderizados só no cliente (`ClientOnly`).
+  daltonismo; tabela de dados acessível; o desenho (Recharts, `*-plot.tsx`) é carregado sob demanda e só no cliente
+  (`next/dynamic` com `ssr: false`), com esqueleto do mesmo tamanho.
 - Ícones de categoria monocromáticos (`CategoryIcon`, módulo `categories`).
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).
 - Celular primeiro: navegação inferior com botão de lançamento; lateral no desktop.

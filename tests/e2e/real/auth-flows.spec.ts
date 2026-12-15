@@ -24,6 +24,9 @@ const B = TEST_USERS.b;
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto("/entrar");
+  // A página chega em partes (formulário estático, depois o com os parâmetros da URL, num bloco
+  // oculto até o React trocar): espera sobrar um só.
+  await expect(page.getByLabel("E-mail")).toHaveCount(1);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
