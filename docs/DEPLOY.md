@@ -6,10 +6,16 @@ pare.
 
 ## Ambientes
 
-| Ambiente        | Supabase                                         | App                                     |
-| --------------- | ------------------------------------------------ | --------------------------------------- |
-| Desenvolvimento | `MeuFinanceiro` (`mfeiuavpnmtgrdnnxskz`)         | `npm run dev` (http://localhost:3000)   |
-| Produção        | `MeuFinanceiro-Prod` (sa-east-1, criado à parte) | Vercel (`https://<projeto>.vercel.app`) |
+| Ambiente        | Supabase                                      | App                                                          |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| Desenvolvimento | `MeuFinanceiro` (`mfeiuavpnmtgrdnnxskz`)      | `npm run dev` (http://localhost:3000)                        |
+| Produção        | `MeuFinanceiro-Prod` (`bylvhjvssxuwtqhiztkj`) | Vercel `meufinanceiro`: https://meufinanceiro-chi.vercel.app |
+
+**Estado em 2026-12-14:** projeto de produção criado (plano gratuito, sa-east-1), seis migrações
+aplicadas após dry-run (RLS nas 5 tabelas, advisors sem problema de segurança), Auth configurado
+(Site URL, redirect, senha mínima 10, confirmação de e-mail, secure password change), Vercel com
+as três variáveis, deploy em `gru1`, `test:e2e:prod-url` 40/40 e logs sem 5xx. Os modelos de
+e-mail do repositório **não** estão no remoto (ver 1.3).
 
 - **Nunca** usar o projeto de desenvolvimento como produção: os E2E reais criam e apagam
   usuários `@meufinanceiro.test` nele. Os dois projetos têm o mesmo schema (as mesmas migrações).
@@ -45,15 +51,22 @@ pare.
    - **Providers → Email**: confirmação de e-mail ligada; "Secure password change" ligado;
      senha mínima 10 (igual a `supabase/config.jsonc` e `src/modules/auth/schemas.ts`).
      "Require current password" desligado (a redefinição de senha não tem a senha atual).
-   - **Emails → Templates**: "Confirm signup" = `supabase/templates/confirmation.html`, assunto
-     "Confirme seu e-mail no MeuFinanceiro"; "Reset password" =
-     `supabase/templates/recovery.html`, assunto "Redefinição de senha do MeuFinanceiro".
+   - **Emails → Templates**: no plano gratuito com o envio padrão do Supabase, a API **recusa**
+     trocar os modelos (`entitlement_required`). Ficam os modelos padrão (em inglês), cujo link
+     passa pelo Supabase e volta a `/auth/confirmar?code=…`, que o app aceita
+     (`exchangeCodeForSession`; o link precisa ser aberto no mesmo navegador do pedido). Com SMTP
+     próprio, colar `supabase/templates/confirmation.html` ("Confirme seu e-mail no
+     MeuFinanceiro") e `recovery.html` ("Redefinição de senha do MeuFinanceiro"), que usam
+     `token_hash` e funcionam em qualquer navegador.
    - **SMTP**: o envio padrão do Supabase só entrega para endereços da equipe do projeto e tem
      limite de poucos e-mails por hora. Para outras pessoas se cadastrarem, configure um SMTP
      próprio (há opções gratuitas, ex.: Resend ou Brevo, com domínio verificado). Para uso
      pessoal com o seu e-mail de membro da equipe, o padrão funciona.
-   - Não usar `npx supabase config push` em produção: ele envia o `config.jsonc` inteiro, com
-     valores de desenvolvimento local (site_url localhost, pooler, storage).
+   - Pelo CLI, sem mexer no resto: **nunca** `config push` com o `config.jsonc` do repositório
+     (valores de desenvolvimento local). Em vez disso, numa pasta temporária: `config pull
+--remote=<ref> --workdir <tmp>` (cópia do estado remoto), editar só os campos de `auth`,
+     `config diff` (deve listar só eles) e `config push --remote=<ref> --workdir <tmp>`. Foi
+     assim que a produção foi configurada.
 
 4. Chaves (painel → Project Settings → API Keys): copiar a **URL** e a **chave publicável**.
    A chave secreta (service_role/secret) **não** vai para a Vercel nem para lugar nenhum do app.

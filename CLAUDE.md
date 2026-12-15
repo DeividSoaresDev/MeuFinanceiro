@@ -14,10 +14,13 @@ de qualquer funcionalidade nova.
 > claro e escuro), cadastro com confirmação e recuperação de senha contra o Auth real, gráficos
 > sob demanda. Passando: `npm run check` (42 arquivos, 723 testes), `test:tz` (4 fusos),
 > `test:e2e` e `test:e2e:prod` (40), `test:e2e:real:prod` (28 + 1 pulado de propósito) e
-> `npm run build`; `supabase db advisors`/`issues` sem problemas de segurança. **Etapa 5 em
-> andamento**: roteiro em `docs/DEPLOY.md`, `vercel.json` e `test:e2e:prod-url` prontos;
-> faltam o projeto Supabase de produção (criação bloqueada aguardando liberação), o login da
-> Vercel (`npx vercel login`, credencial do dono) e o deploy. Sem repositório git remoto.
+> `npm run build`; `supabase db advisors`/`issues` sem problemas de segurança. **Etapa 5:
+> publicado** em https://meufinanceiro-chi.vercel.app (Vercel Hobby, `gru1`, deploy pelo CLI)
+> com o Supabase de produção `MeuFinanceiro-Prod` (`bylvhjvssxuwtqhiztkj`, gratuito,
+> sa-east-1; ref e senha do banco em `.env.prod.local`). Migrações aplicadas após dry-run, Auth
+> configurado, `test:e2e:prod-url` 40/40, logs sem 5xx. Falta: conferir à mão cadastro,
+> e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
+> (ver `docs/DEPLOY.md`). Sem repositório git remoto.
 > Máquina com disco quase cheio (1,5–2,7 GB livres; o pagefile cresce com a memória): rodar os
 > E2E reais de preferência com `test:e2e:real:prod`.
 > **Supabase de desenvolvimento:** projeto `MeuFinanceiro`, ref `mfeiuavpnmtgrdnnxskz`
