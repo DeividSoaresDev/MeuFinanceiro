@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { ResetPasswordForm, requireUser } from "@/modules/auth";
 
-import { AuthHeading } from "../_components/auth-heading";
+import { AuthHeading } from "../../_components/auth-heading";
 
 export const metadata: Metadata = { title: "Nova senha · MeuFinanceiro" };
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ForgotPasswordForm, SIGN_IN_PATH } from "@/modules/auth";
 
-import { AuthHeading } from "../_components/auth-heading";
+import { AuthHeading } from "../../_components/auth-heading";
 
 export const metadata: Metadata = { title: "Recuperar senha · MeuFinanceiro" };
 

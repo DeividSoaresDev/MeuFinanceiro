@@ -4,14 +4,14 @@ import { Suspense } from "react";
 
 import { LINK_INVALID, SIGN_UP_PATH, SignInForm } from "@/modules/auth";
 
-import { AuthHeading } from "../_components/auth-heading";
+import { AuthHeading } from "../../_components/auth-heading";
 
 export const metadata: Metadata = { title: "Entrar · MeuFinanceiro" };
 
 export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <>
-      <AuthHeading title="Entrar">Acesse suas finanças.</AuthHeading>
+      <AuthHeading title="Entrar">Que bom ter você de volta. Seu mês está esperando.</AuthHeading>
       {/* searchParams só existe por requisição: o formulário entra por trás do Suspense. */}
       <Suspense fallback={<SignInForm />}>
         <SignInWithParams searchParams={searchParams} />

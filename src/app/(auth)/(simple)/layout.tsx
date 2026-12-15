@@ -4,7 +4,8 @@ import { BanknoteBackdrop } from "@/shared/ui/banknote-backdrop";
 import { Wordmark } from "@/shared/ui/brand";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
-// Telas de acesso: entrar, cadastro, recuperar e redefinir senha.
+// Telas de senha (recuperar e redefinir): cartão centralizado sobre a gravura velada.
+// Entrar e criar conta usam o palco de boas-vindas, em ../(welcome)/layout.tsx.
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10">

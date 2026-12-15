@@ -289,6 +289,60 @@
   }
 }
 
+/*
+ * Palco de boas-vindas (entrar e criar conta). Com "reduzir movimento", a regra abaixo encurta
+ * tudo para o quadro final: o texto aparece já no lugar, a roseta já desenhada, sem deriva.
+ */
+@keyframes mf-drift {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-2%, -1.5%, 0);
+  }
+}
+
+@keyframes mf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes mf-engrave {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Câmera lenta sobre a gravura (vai e volta). */
+@utility animate-drift {
+  animation: mf-drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Entrada em cascata: atraso por elemento com [animation-delay:…]. */
+@utility animate-rise {
+  animation: mf-rise 1s var(--ease-out-quiet) both;
+}
+
+/* A roseta se grava sozinha: o traço (pathLength=1) é revelado do início ao fim. */
+@utility animate-engrave {
+  & path {
+    stroke-dasharray: 1;
+    animation: mf-engrave 5.5s cubic-bezier(0.45, 0, 0.2, 1) 0.3s both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

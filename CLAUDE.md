@@ -225,7 +225,10 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - Botões: `btn-ink` (ação principal) e `btn-paper` (secundárias), utilitários em `globals.css`
   derivados dos tokens ("tinta em relevo").
 - Telas de acesso: `BanknoteBackdrop` (gravura de cédula fictícia em `public/media/`, vídeo em
-  loop; só a imagem com "reduzir movimento"). Arquivo estático novo com extensão fora do
+  loop; só a imagem com "reduzir movimento"). Entrar e criar conta (`(auth)/(welcome)`): palco
+  escuro de boas-vindas ("Seja bem-vindo ao MeuFinanceiro", as três perguntas, roseta que se
+  grava) com o vídeo em destaque; o palco é sempre escuro (classe `dark` local). Recuperar e
+  redefinir senha (`(auth)/(simple)`): cartão central sobre a gravura velada. Arquivo estático novo com extensão fora do
   `matcher` de `src/proxy.ts` é redirecionado para o login: incluir a extensão lá.
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).
 - Celular primeiro: navegação inferior com botão de lançamento; lateral no desktop.
