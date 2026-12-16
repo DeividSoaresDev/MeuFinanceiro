@@ -210,28 +210,37 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 
 ## Identidade visual
 
-- Direção "papel-moeda" (evoluída em 2026-12-15 para "gravura em papel de algodão"): papel
-  `#f2f1ea`, cartões `#fbfaf6` (nunca branco puro), tinta `#141c2b`, anil `#2b3a9f` como acento
-  raro; tema escuro "tinta noturna" `#0f1622`, texto `#ebe9e1`. Tokens em `src/app/globals.css`;
-  usar sempre os tokens (`bg-card`, `text-positive`…), nunca hex.
-- Fontes: IBM Plex Sans na interface e tabelas; Bodoni Moda (didone das cédulas, eixo `opsz`)
-  só para títulos, valores em destaque e a marca. Guilloché (`Guilloche`) é o elemento de assinatura: **um por tela, no cartão de
-  Resultado do mês**.
+- Direção "extrato de banco privado" (2026-12-16; o papel-moeda segue como conceito, com
+  execução contida): papel `#f7f8fa` (branco frio e neutro), superfícies `#fdfdfe`, tinta
+  `#141c2b`, grafite `#5a6270`, réguas `#e3e6eb`, anil `#2b3a9f` como acento raro; tema escuro
+  `#0e131b`, texto `#e8eaee`. Contraste AA conferido nos dois temas. Tokens em
+  `src/app/globals.css`; usar sempre os tokens (`bg-card`, `text-positive`…), nunca hex.
+- **Uma única superfície com caixa por tela no painel: o Resultado do mês.** O resto é
+  tipografia e réguas finas (`Panel variant="plain"`); o título da seção é o link (`href`), sem
+  "Ver X →" nem subtítulos redundantes.
+- Fontes: IBM Plex Sans (400/500/600) em tudo, inclusive títulos de página; Bodoni Moda só no
+  número do Resultado do mês e na marca, nunca em tamanhos pequenos. Guilloché (`Guilloche`):
+  uma roseta discreta, só no cartão de Resultado.
+- Movimento: nenhuma animação automática, exceto a entrada única do Resultado
+  (`animate-enter`); esqueletos estáticos com a forma do conteúdo. Estados vazios só com texto
+  de orientação ("Lance sua primeira despesa"), sem ícone. Ação de criar: sempre "Lançar".
+- Ícones só onde carregam significado (estados, alertas, tema, navegação de mês); navegação
+  lateral e inferior só em texto, com fio anil no item ativo.
 - Cor nunca é o único sinal: sinal +/−, ícone ou texto sempre junto. Vermelho só para o que exige
   atenção (limite ultrapassado, erro, resultado negativo).
 - Valores: componente `Money` (sinal U+2212; tons `neutral`, `flow` e `result`);
   `formatMoneyCompact` só em eixos e espaços estreitos.
 - Gráficos (`src/shared/ui/charts`): paleta `--chart-1..4` em ordem fixa, validada para
-  daltonismo; tabela de dados acessível; o desenho (Recharts, `*-plot.tsx`) é carregado sob demanda e só no cliente
+  daltonismo; sem grade nem legenda separada (séries nomeadas no título com `SeriesKey` e
+  rótulos diretos; período atual em cor cheia, os outros atenuados); tabela de dados acessível; o desenho (Recharts, `*-plot.tsx`) é carregado sob demanda e só no cliente
   (`next/dynamic` com `ssr: false`), com esqueleto do mesmo tamanho.
 - Ícones de categoria monocromáticos (`CategoryIcon`, módulo `categories`).
-- Botões: `btn-ink` (ação principal) e `btn-paper` (secundárias), utilitários em `globals.css`
-  derivados dos tokens ("tinta em relevo").
-- Telas de acesso: `BanknoteBackdrop` (gravura de cédula fictícia em `public/media/`, vídeo em
-  loop; só a imagem com "reduzir movimento"). Entrar e criar conta (`(auth)/(welcome)`): palco
-  escuro de boas-vindas ("Seja bem-vindo ao MeuFinanceiro", as três perguntas, roseta que se
-  grava) com o vídeo em destaque; o palco é sempre escuro (classe `dark` local). Recuperar e
-  redefinir senha (`(auth)/(simple)`): cartão central sobre a gravura velada. Arquivo estático novo com extensão fora do
+- Botões (`shared/ui/button.tsx`): anil chapado com borda de 1 px e anel de foco deslocado;
+  secundários com borda `input`. Sem gradiente, brilho interno nem sombra colorida.
+- Telas de acesso: entrar e criar conta (`(auth)/(welcome)`): palco escuro (classe `dark`
+  local) com a gravura em imagem estática (`BanknoteBackdrop`, `public/media/cedula-gravura.jpg`),
+  uma única saudação ("Boas-vindas ao MeuFinanceiro") e as três perguntas, sem animação.
+  Recuperar e redefinir senha (`(auth)/(simple)`): cartão central sobre o papel liso. Arquivo estático novo com extensão fora do
   `matcher` de `src/proxy.ts` é redirecionado para o login: incluir a extensão lá.
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).
 - Celular primeiro: navegação inferior com botão de lançamento; lateral no desktop.
