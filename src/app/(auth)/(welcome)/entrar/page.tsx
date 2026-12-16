@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Entrar · MeuFinanceiro" };
 export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <>
-      <AuthHeading title="Entrar">Que bom ter você de volta. Seu mês está esperando.</AuthHeading>
+      <AuthHeading title="Entrar" />
       {/* searchParams só existe por requisição: o formulário entra por trás do Suspense. */}
       <Suspense fallback={<SignInForm />}>
         <SignInWithParams searchParams={searchParams} />

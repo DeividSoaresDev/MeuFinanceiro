@@ -11,7 +11,7 @@ export default function SignUpPage() {
   return (
     <>
       <AuthHeading title="Criar conta">
-        Comece em poucos passos. Enviaremos um link de confirmação para o seu e-mail.
+        Enviaremos um link de confirmação para o seu e-mail.
       </AuthHeading>
       <SignUpForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">

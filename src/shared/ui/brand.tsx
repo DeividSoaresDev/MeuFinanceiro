@@ -17,17 +17,7 @@ const MARK_PATH = (() => {
   return d;
 })();
 
-/**
- * `hairline`: traço de 1px em qualquer tamanho (para a roseta grande, de fundo); o caminho tem
- * comprimento normalizado (pathLength=1), o que permite desenhá-lo com `animate-engrave`.
- */
-export function BrandMark({
-  className,
-  hairline = false,
-}: {
-  className?: string;
-  hairline?: boolean;
-}) {
+export function BrandMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -35,13 +25,7 @@ export function BrandMark({
       focusable="false"
       className={cn("text-primary", className)}
     >
-      <path
-        d={MARK_PATH}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={hairline ? 1 : 0.9}
-        {...(hairline && { vectorEffect: "non-scaling-stroke", pathLength: 1 })}
-      />
+      <path d={MARK_PATH} fill="none" stroke="currentColor" strokeWidth={0.9} />
     </svg>
   );
 }
