@@ -1,8 +1,6 @@
-import { Target } from "lucide-react";
 import Link from "next/link";
 
 import type { BudgetOverview } from "@/modules/budgets";
-import { buttonVariants } from "@/shared/ui/button";
 import { UsageMeter } from "@/shared/ui/usage-meter";
 
 const VISIBLE = 3;
@@ -20,44 +18,38 @@ export function BudgetHighlights({
   );
 
   if (limited.length === 0) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-muted-foreground">
-          {overview.editable
-            ? "Defina um limite mensal para as categorias que quer acompanhar e veja aqui quanto ainda pode gastar."
-            : "Nenhuma categoria tinha limite neste mês."}
-        </p>
-        {overview.editable && (
-          <Link
-            href={planningHref}
-            className={buttonVariants({ variant: "outline", className: "h-10 px-4" })}
-          >
-            <Target aria-hidden />
-            Definir limites
-          </Link>
-        )}
-      </div>
+    return overview.editable ? (
+      <p className="max-w-prose text-sm text-muted-foreground">
+        <Link
+          href={planningHref}
+          className="font-medium text-foreground underline underline-offset-4 hover:decoration-2"
+        >
+          Defina um limite
+        </Link>{" "}
+        para as categorias que quer acompanhar.
+      </p>
+    ) : (
+      <p className="text-sm text-muted-foreground">Nenhuma categoria tinha limite neste mês.</p>
     );
   }
 
   const { summary } = overview;
+  const attention = summary.over > 0 || summary.warning > 0;
   return (
-    <div className="grid gap-4">
-      <p className="text-sm text-muted-foreground">
-        {summary.over > 0 || summary.warning > 0
-          ? [
-              summary.over > 0 &&
-                `${summary.over} ${summary.over === 1 ? "categoria ultrapassou" : "categorias ultrapassaram"} o limite`,
-              summary.warning > 0 &&
-                `${summary.warning} ${summary.warning === 1 ? "está perto" : "estão perto"} do limite`,
-            ]
-              .filter(Boolean)
-              .join(" e ") + "."
-          : summary.limited === 1
-            ? "A categoria com limite está dentro dele."
-            : `As ${summary.limited} categorias com limite estão dentro dele.`}
-      </p>
-      <ul className="grid gap-4">
+    <div className="grid gap-5">
+      {attention && (
+        <p className="text-sm text-muted-foreground">
+          {[
+            summary.over > 0 &&
+              `${summary.over} ${summary.over === 1 ? "categoria ultrapassou" : "categorias ultrapassaram"} o limite`,
+            summary.warning > 0 &&
+              `${summary.warning} ${summary.warning === 1 ? "está perto" : "estão perto"} do limite`,
+          ]
+            .filter(Boolean)
+            .join(" e ") + "."}
+        </p>
+      )}
+      <ul className="grid gap-5">
         {limited.slice(0, VISIBLE).map((line) => (
           <li key={line.categoryId}>
             <UsageMeter label={line.category.name} used={line.spent} limit={line.limit} />

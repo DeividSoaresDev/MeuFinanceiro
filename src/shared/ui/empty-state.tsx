@@ -1,34 +1,26 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 
-/** Estado vazio: diz o que falta e oferece a próxima ação. */
+/**
+ * Estado vazio: uma orientação curta, em voz ativa ("Lance sua primeira despesa"), e a próxima
+ * ação quando houver. Sem ícone decorativo: o texto basta.
+ */
 export function EmptyState({
-  icon: Icon,
   title,
   description,
   action,
   className,
 }: {
-  icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center",
-        className,
-      )}
-    >
-      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <div className="grid max-w-xs gap-1">
+    <div className={cn("grid justify-items-start gap-3 py-4", className)}>
+      <div className="grid max-w-prose gap-1">
         <p className="text-sm font-medium">{title}</p>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}
     </div>

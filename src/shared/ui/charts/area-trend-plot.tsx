@@ -2,15 +2,7 @@
 
 // Desenho do gráfico de área (Recharts). Fica separado de AreaTrendChart para ser carregado sob
 // demanda (next/dynamic): o Recharts é o maior pacote do app e não precisa atrasar a página.
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ChartTooltipCard, moneyTick } from "./chart-parts";
 import type { TrendPoint } from "./area-trend-chart";
@@ -32,7 +24,6 @@ export function AreaTrendPlot({
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height }}>
       <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
-        <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
         <XAxis
           dataKey="label"
           tickLine={false}

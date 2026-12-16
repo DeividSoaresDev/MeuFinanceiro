@@ -1,4 +1,4 @@
-import { History, Tags } from "lucide-react";
+import { History } from "lucide-react";
 import Link from "next/link";
 
 import { CategoryIcon } from "@/modules/categories";
@@ -19,7 +19,6 @@ export function BudgetList({ overview }: { overview: BudgetOverview }) {
   if (overview.lines.length === 0) {
     return (
       <EmptyState
-        icon={Tags}
         title="Nenhuma categoria de despesa ativa"
         description="Crie ou restaure uma categoria de despesa para definir limites."
         action={

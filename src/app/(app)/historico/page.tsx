@@ -1,4 +1,4 @@
-import { CalendarRange, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
@@ -122,9 +122,8 @@ async function HistoryContent({ searchParams }: Pick<PageProps<"/historico">, "s
 
       {empty ? (
         <EmptyState
-          icon={CalendarRange}
           title="Nenhuma movimentação neste período"
-          description="Escolha outro período ou registre receitas e despesas para ver o histórico."
+          description="Escolha outro período ou lance receitas e despesas para ver o histórico."
         />
       ) : (
         <>

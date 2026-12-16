@@ -1,4 +1,3 @@
-import { Plus, Receipt } from "lucide-react";
 import Link from "next/link";
 
 import type { Category } from "@/modules/categories";
@@ -23,12 +22,10 @@ export function RecentTransactions({
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={Receipt}
-        title="Nenhuma movimentação registrada"
-        description="Registre sua primeira receita ou despesa para acompanhar o mês."
+        title="Lance sua primeira receita ou despesa"
+        description="O painel se monta a partir do que você lançar."
         action={
-          <Link href="/movimentacoes/nova" className={buttonVariants({ className: "h-10 px-4" })}>
-            <Plus aria-hidden />
+          <Link href="/movimentacoes/nova" className={buttonVariants({ className: "h-11 px-4" })}>
             Lançar
           </Link>
         }

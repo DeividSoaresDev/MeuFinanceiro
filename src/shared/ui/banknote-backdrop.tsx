@@ -45,7 +45,7 @@ export function BanknoteBackdrop({ variant = "veil" }: { variant?: "veil" | "sta
       className={
         variant === "stage"
           ? // Palco: a gravura em luminosidade sobre o anil, com um deslocamento lento de câmera.
-            "size-full animate-drift object-cover opacity-55 mix-blend-luminosity"
+            "animate-drift size-full object-cover opacity-55 mix-blend-luminosity"
           : "size-full scale-105 object-cover opacity-90 dark:opacity-30"
       }
       poster={POSTER_SRC}

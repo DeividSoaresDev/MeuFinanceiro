@@ -50,7 +50,7 @@ function WelcomeStage() {
       {/* Roseta da marca, grande e em traço fino, gravando-se sozinha no canto do palco. */}
       <BrandMark
         hairline
-        className="pointer-events-none absolute -top-16 -right-36 -z-10 size-[26rem] animate-engrave text-primary/25 sm:-right-24 sm:size-[32rem] lg:top-1/2 lg:-right-48 lg:size-[40rem] lg:-translate-y-1/2"
+        className="animate-engrave pointer-events-none absolute -top-16 -right-36 -z-10 size-[26rem] text-primary/25 sm:-right-24 sm:size-[32rem] lg:top-1/2 lg:-right-48 lg:size-[40rem] lg:-translate-y-1/2"
       />
 
       <Link
@@ -82,14 +82,14 @@ function WelcomeStage() {
 
         <div
           aria-hidden
-          className="flex animate-rise items-center gap-3 text-primary [animation-delay:460ms]"
+          className="animate-rise flex items-center gap-3 text-primary [animation-delay:460ms]"
         >
           <span className="h-px w-10 bg-current/60" />
           <BrandMark className="size-4 text-current" />
           <span className="h-px max-w-48 flex-1 bg-current/60" />
         </div>
 
-        <p className="max-w-md animate-rise text-sm text-foreground/85 [animation-delay:520ms] sm:text-base">
+        <p className="animate-rise max-w-md text-sm text-foreground/85 [animation-delay:520ms] sm:text-base">
           Registre o que entra e o que sai. Veja, mês a mês, para onde foi cada real.
         </p>
 
@@ -97,7 +97,7 @@ function WelcomeStage() {
           {QUESTIONS.map(({ numeral, text }, index) => (
             <li
               key={numeral}
-              className="flex animate-rise items-baseline gap-4"
+              className="animate-rise flex items-baseline gap-4"
               style={{ animationDelay: `${640 + index * 110}ms` }}
             >
               <span aria-hidden className="w-8 shrink-0 font-display text-lg text-primary">
@@ -109,7 +109,7 @@ function WelcomeStage() {
         </ol>
       </div>
 
-      <p className="mt-10 hidden animate-rise text-xs text-muted-foreground [animation-delay:1000ms] lg:block">
+      <p className="animate-rise mt-10 hidden text-xs text-muted-foreground [animation-delay:1000ms] lg:block">
         Privado: cada conta vê só os próprios lançamentos.
       </p>
     </div>

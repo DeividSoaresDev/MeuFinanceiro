@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, Receipt } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { CategoryIcon, type Category } from "@/modules/categories";
@@ -63,16 +63,14 @@ export function TransactionList({
 
       {items.length === 0 ? (
         <EmptyState
-          icon={Receipt}
           title={filtered ? "Nada encontrado com esses filtros" : "Nenhuma movimentação no período"}
           description={
             filtered
               ? "Tente outra busca, tipo ou categoria."
-              : "Registre uma receita ou despesa para começar."
+              : "Lance uma receita ou despesa para começar."
           }
           action={
-            <Link href="/movimentacoes/nova" className={buttonVariants({ className: "h-10 px-4" })}>
-              <Plus aria-hidden />
+            <Link href="/movimentacoes/nova" className={buttonVariants({ className: "h-11 px-4" })}>
               Lançar
             </Link>
           }

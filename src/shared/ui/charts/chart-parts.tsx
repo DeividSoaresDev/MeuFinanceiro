@@ -7,8 +7,9 @@ import { ScrollableTable } from "../scrollable-table";
 
 /**
  * Peças comuns dos gráficos. Regras (ver identidade visual):
+ * - sem grade e sem legenda separada: as séries são nomeadas no título (`SeriesKey`) ou com
+ *   rótulos diretos no desenho;
  * - textos usam as tintas de texto, nunca a cor da série; a cor fica só na amostra ao lado;
- * - legenda em HTML acima do gráfico quando há 2+ séries;
  * - todo gráfico oferece os mesmos dados em tabela (acessibilidade e conferência).
  */
 
@@ -17,6 +18,8 @@ export type ChartSeries = {
   label: string;
   /** Token de cor, ex.: "var(--chart-1)". */
   color: string;
+  /** Sinal dos rótulos diretos (cor nunca é o único sinal): "+" receitas, "−" despesas. */
+  sign?: "+" | "−";
 };
 
 /** Rótulo do eixo de valores: compacto ("R$ 8,5 mil"); vazio se o tick não for centavo inteiro. */
@@ -24,32 +27,33 @@ export function moneyTick(value: unknown): string {
   return isCents(value) ? formatMoneyCompact(value) : "";
 }
 
-export function ChartLegend({ series }: { series: readonly ChartSeries[] }) {
+/** Amostra da cor de uma série, para nomear as séries no próprio título da seção. */
+export function SeriesKey({ color, className }: { color: string; className?: string }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      {series.map((s) => (
-        <li key={s.key} className="flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: s.color }} />
-          {s.label}
-        </li>
-      ))}
-    </ul>
+    <span
+      aria-hidden
+      className={cn("mr-1.5 inline-block size-2.5 rounded-[2px] align-[0.05em]", className)}
+      style={{ background: color }}
+    />
   );
 }
 
 export function ChartTooltipCard({
   title,
   rows,
+  total,
 }: {
   title: string;
   rows: readonly { key: string; label: string; color?: string; value: Cents }[];
+  /** Linha de fechamento, separada por um fio (ex.: resultado = receitas − despesas). */
+  total?: { label: string; value: Cents };
 }) {
   return (
-    <div className="min-w-44 rounded-lg border bg-popover px-3 py-2.5 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(15_22_34/0.35)]">
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{title}</p>
-      <ul className="grid gap-1">
+    <div className="min-w-48 rounded-md border bg-popover px-3 py-2.5 text-popover-foreground shadow-sm">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">{title}</p>
+      <ul className="grid gap-1 tabular-nums">
         {rows.map((row) => (
-          <li key={row.key} className="flex items-center justify-between gap-4 text-sm">
+          <li key={row.key} className="flex items-baseline justify-between gap-6 text-sm">
             <span className="flex items-center gap-1.5">
               {row.color && (
                 <span
@@ -60,10 +64,16 @@ export function ChartTooltipCard({
               )}
               {row.label}
             </span>
-            <Money value={row.value} size="sm" className="font-medium" />
+            <Money value={row.value} size="sm" />
           </li>
         ))}
       </ul>
+      {total && (
+        <p className="mt-2 flex items-baseline justify-between gap-6 border-t pt-2 text-sm tabular-nums">
+          <span>{total.label}</span>
+          <Money value={total.value} tone="result" size="sm" className="font-medium" />
+        </p>
+      )}
     </div>
   );
 }

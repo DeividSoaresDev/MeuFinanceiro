@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, OctagonAlert } from "lucide-react";
+import { CircleAlert, OctagonAlert } from "lucide-react";
 import { cn } from "cn";
 
 import { type Cents, formatMoney, percentOf } from "@/shared/lib/money";
@@ -16,11 +16,12 @@ export function usageStatus(percent: number): UsageStatus {
   return "ok";
 }
 
+// Cor e ícone só para o que exige atenção; dentro do limite, a barra fica em tinta atenuada.
 const STATUS = {
   ok: {
     label: "Dentro do limite",
-    Icon: CircleCheck,
-    bar: "bg-primary",
+    Icon: null,
+    bar: "bg-foreground/55",
     text: "text-muted-foreground",
   },
   warning: { label: "Perto do limite", Icon: CircleAlert, bar: "bg-warning", text: "text-warning" },
@@ -33,7 +34,8 @@ const STATUS = {
 } as const;
 
 /**
- * Medidor de uso de um limite. O estado aparece por cor, ícone e texto — nunca só por cor.
+ * Medidor de uso de um limite: fio de 2 px. O estado aparece por cor, ícone e texto — nunca só
+ * por cor.
  */
 export function UsageMeter({
   label,
@@ -67,15 +69,12 @@ export function UsageMeter({
         aria-valuemax={100}
         aria-valuenow={width}
         aria-valuetext={`${percent}% usado: ${formatMoney(used)} de ${formatMoney(limit)}. ${statusLabel}.`}
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
+        className="h-0.5 bg-border"
       >
-        <div
-          className={cn("h-full rounded-full transition-[width] duration-500 ease-out-quiet", bar)}
-          style={{ width: `${width}%` }}
-        />
+        <div className={cn("h-full", bar)} style={{ width: `${width}%` }} />
       </div>
-      <div className={cn("flex items-center gap-1.5 text-xs", text)}>
-        <Icon className="size-3.5" aria-hidden />
+      <div className={cn("flex items-center gap-1.5 text-xs tabular-nums", text)}>
+        {Icon && <Icon className="size-3.5" strokeWidth={1.75} aria-hidden />}
         <span>
           {statusLabel}: {percent}% usado
         </span>

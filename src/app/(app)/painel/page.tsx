@@ -1,7 +1,5 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { getBudgetOverview } from "@/modules/budgets";
@@ -24,6 +22,7 @@ import {
   yearMonthOf,
   type YearMonth,
 } from "@/shared/lib/dates";
+import { SeriesKey, type ChartSeries } from "@/shared/ui/charts/chart-parts";
 import { GroupedBarChart } from "@/shared/ui/charts/grouped-bar-chart";
 import { MonthNav } from "@/shared/ui/month-nav";
 import { Panel } from "@/shared/ui/panel";
@@ -42,14 +41,22 @@ const RECENT = 6;
 const hrefFor = (month: YearMonth, current: YearMonth) =>
   month === current ? PATH : `${PATH}?mes=${month}`;
 
-const SERIES = [
-  { key: "income", label: "Receitas", color: "var(--chart-1)" },
-  { key: "expense", label: "Despesas", color: "var(--chart-2)" },
+const SERIES: readonly ChartSeries[] = [
+  { key: "income", label: "Receitas", color: "var(--chart-1)", sign: "+" },
+  { key: "expense", label: "Despesas", color: "var(--chart-2)", sign: "−" },
 ];
+const RESULT_LINE = { key: "result", label: "Resultado" };
+
+/*
+ * Hierarquia: o Resultado do mês domina (a única superfície com caixa e gravura). Limites e
+ * gastos por categoria ficam numa coluna secundária, sem caixa; receitas × despesas ocupa a
+ * largura toda; as últimas movimentações fecham numa medida de leitura mais estreita.
+ */
+const COLUMNS = "lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]";
 
 export default function DashboardPage({ searchParams }: PageProps<"/painel">) {
   return (
-    <div className="mx-auto grid max-w-5xl gap-6">
+    <div className="mx-auto grid max-w-7xl gap-10 lg:gap-14">
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent searchParams={searchParams} />
       </Suspense>
@@ -94,7 +101,7 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Painel</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Painel</h1>
         <MonthNav
           label={formatYearMonth(month, "long", true)}
           previousHref={hrefFor(previous, currentMonth)}
@@ -105,65 +112,59 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
       </div>
 
       {passwordChanged && (
-        <p role="status" className="rounded-lg bg-positive-soft px-4 py-3 text-sm">
+        <p role="status" className="-mt-4 rounded-md bg-positive-soft px-4 py-3 text-sm">
           Senha alterada.
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <ResultCard month={month} summary={summary} comparison={comparison} />
+      <div className={`grid items-start gap-10 lg:gap-12 xl:gap-16 ${COLUMNS}`}>
+        <ResultCard month={month} summary={summary} comparison={comparison} />
+        <div className="grid gap-10">
+          <Panel variant="plain" title="Limites" href={planningHref} headingLevel={2}>
+            <BudgetHighlights overview={budgets} planningHref={planningHref} />
+          </Panel>
+          <Panel
+            variant="plain"
+            title="Gastos por categoria"
+            href={monthTransactionsHref(month, { kind: "expense" })}
+            headingLevel={2}
+          >
+            <CategorySpending month={month} totals={spending} categories={categories} />
+          </Panel>
         </div>
-        <Panel
-          className="lg:col-span-5"
-          title="Limites do mês"
-          description="Limite restante do orçamento por categoria"
-          headingLevel={2}
-          action={<SeeAll href={planningHref} label="Planejamento" />}
-        >
-          <BudgetHighlights overview={budgets} planningHref={planningHref} />
-        </Panel>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Panel
-          className="lg:col-span-7"
-          title="Receitas × despesas"
-          description={`Últimos ${CHART_MONTHS} meses, até ${formatYearMonth(month)}`}
-          headingLevel={2}
-          action={<SeeAll href="/historico" label="Histórico" />}
-        >
-          <GroupedBarChart
-            series={SERIES}
-            description={`Receitas e despesas registradas por mês, de ${formatYearMonth(firstMonth)} a ${formatYearMonth(month)}.`}
-            rows={series.map((s) => ({
-              label: formatYearMonth(s.month, "short"),
-              fullLabel: formatYearMonth(s.month, "long", true),
-              values: { income: s.income, expense: s.expense },
-            }))}
-          />
-        </Panel>
-        <Panel
-          className="lg:col-span-5"
-          title="Gastos por categoria"
-          description={formatYearMonth(month, "long", true)}
-          headingLevel={2}
-          action={
-            <SeeAll
-              href={monthTransactionsHref(month, { kind: "expense" })}
-              label="Despesas do mês"
-            />
-          }
-        >
-          <CategorySpending month={month} totals={spending} categories={categories} />
-        </Panel>
       </div>
 
       <Panel
-        title="Últimas movimentações"
-        description="As mais recentes que você registrou"
+        variant="plain"
+        title={
+          <>
+            <SeriesKey color="var(--chart-1)" />
+            Receitas × <SeriesKey color="var(--chart-2)" className="ml-0.5" />
+            despesas
+          </>
+        }
+        href="/historico"
         headingLevel={2}
-        action={<SeeAll href="/movimentacoes" label="Movimentações" />}
+        bodyClassName="pt-6"
+      >
+        <GroupedBarChart
+          series={SERIES}
+          line={RESULT_LINE}
+          description={`Receitas, despesas e resultado registrados por mês, de ${formatYearMonth(firstMonth)} a ${formatYearMonth(month)}.`}
+          rows={series.map((s) => ({
+            label: formatYearMonth(s.month, "short"),
+            fullLabel: formatYearMonth(s.month, "long", true),
+            values: { income: s.income, expense: s.expense, result: s.result },
+          }))}
+        />
+      </Panel>
+
+      <Panel
+        variant="plain"
+        title="Últimas movimentações"
+        href="/movimentacoes"
+        headingLevel={2}
+        className="max-w-3xl"
       >
         <RecentTransactions items={recent} categories={categories} today={today} />
       </Panel>
@@ -171,33 +172,35 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
   );
 }
 
-function SeeAll({ href, label }: { href: string; label: string }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <span className="sr-only">Ver </span>
-      {label}
-      <ArrowRight className="size-3.5" aria-hidden />
-    </Link>
-  );
-}
-
+/** Mesma forma do painel real: cabeçalho, Resultado + coluna secundária, gráfico, lista. */
 function DashboardSkeleton() {
+  const section = (rows: number) => (
+    <div className="grid gap-4 border-t pt-4">
+      <Skeleton className="h-5 w-40" />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="grid gap-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-0.5 w-full" />
+        </div>
+      ))}
+    </div>
+  );
   return (
-    <div className="grid gap-4" aria-hidden>
+    <div className="grid gap-10 lg:gap-14" aria-hidden>
       <div className="flex items-center justify-between">
-        <Skeleton className="h-9 w-32" />
-        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-8 w-28" />
+        <Skeleton className="h-10 w-56" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Skeleton className="h-72 rounded-2xl lg:col-span-7" />
-        <Skeleton className="h-72 rounded-xl lg:col-span-5" />
+      <div className={`grid items-start gap-10 lg:gap-12 xl:gap-16 ${COLUMNS}`}>
+        <Skeleton className="h-80 rounded-xl" />
+        <div className="grid gap-10">
+          {section(2)}
+          {section(3)}
+        </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Skeleton className="h-80 rounded-xl lg:col-span-7" />
-        <Skeleton className="h-80 rounded-xl lg:col-span-5" />
+      <div className="grid gap-6 border-t pt-4">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-[260px] w-full rounded-sm" />
       </div>
     </div>
   );
