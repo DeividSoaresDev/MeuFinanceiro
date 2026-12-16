@@ -21,6 +21,7 @@ import { type ChartSeries, ChartTooltipCard } from "./chart-parts";
 import type { ChartLine, GroupedBarRow } from "./grouped-bar-chart";
 
 const BAR_GAP = 3;
+const LINE_LABEL_OFFSET = 24;
 const DIMMED = 0.28;
 const LABEL_FONT = { fontSize: 12, fontFamily: "var(--font-sans)" } as const;
 
@@ -83,12 +84,13 @@ export function GroupedBarPlot({
       );
     };
 
+  // Rótulo direto da linha: à direita do último ponto, no respiro depois das barras.
   function LineLabel(props: LabelProps) {
-    if (props.index !== 0 || !line) return null;
+    if (props.index !== data.length - 1 || !line) return null;
     return (
       <text
-        x={num(props.x)}
-        y={num(props.y) - 10}
+        x={num(props.x) + LINE_LABEL_OFFSET}
+        y={num(props.y) + 4}
         textAnchor="start"
         fill="var(--muted-foreground)"
         {...LABEL_FONT}
@@ -126,7 +128,7 @@ export function GroupedBarPlot({
         data={data}
         barGap={BAR_GAP}
         barCategoryGap="32%"
-        margin={{ top: 44, right: 12, bottom: 0, left: 12 }}
+        margin={{ top: 44, right: line ? 84 : 12, bottom: 0, left: 12 }}
       >
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MonthTick} height={28} />
         <YAxis hide domain={[(min: number) => Math.min(0, min), "auto"]} />

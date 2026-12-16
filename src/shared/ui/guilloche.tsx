@@ -46,7 +46,7 @@ export function Guilloche({ className }: { className?: string }) {
         fill="none"
         stroke="currentColor"
         strokeWidth={0.6}
-        strokeOpacity={0.16}
+        strokeOpacity={0.1}
         vectorEffect="non-scaling-stroke"
       />
     </svg>

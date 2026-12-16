@@ -44,7 +44,7 @@ export function Wordmark({
       <span
         className={cn(
           "font-display text-[1.1875rem] font-semibold tracking-[-0.01em]",
-          compact && "max-[23.75rem]:sr-only",
+          compact && "max-sm:sr-only",
         )}
       >
         MeuFinanceiro

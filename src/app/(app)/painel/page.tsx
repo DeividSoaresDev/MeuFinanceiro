@@ -49,8 +49,9 @@ const RESULT_LINE = { key: "result", label: "Resultado" };
 
 /*
  * Hierarquia: o Resultado do mês domina (a única superfície com caixa e gravura). Limites e
- * gastos por categoria ficam numa coluna secundária, sem caixa; receitas × despesas ocupa a
- * largura toda; as últimas movimentações fecham numa medida de leitura mais estreita.
+ * gastos por categoria ficam na coluna secundária, mais estreita e sem caixa, cada um ao lado de
+ * um bloco principal de altura parecida (Resultado; últimas movimentações); receitas × despesas
+ * ocupa a largura toda entre as duas faixas.
  */
 const COLUMNS = "lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]";
 
@@ -119,19 +120,9 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
 
       <div className={`grid items-start gap-10 lg:gap-12 xl:gap-16 ${COLUMNS}`}>
         <ResultCard month={month} summary={summary} comparison={comparison} />
-        <div className="grid gap-10">
-          <Panel variant="plain" title="Limites" href={planningHref} headingLevel={2}>
-            <BudgetHighlights overview={budgets} planningHref={planningHref} />
-          </Panel>
-          <Panel
-            variant="plain"
-            title="Gastos por categoria"
-            href={monthTransactionsHref(month, { kind: "expense" })}
-            headingLevel={2}
-          >
-            <CategorySpending month={month} totals={spending} categories={categories} />
-          </Panel>
-        </div>
+        <Panel variant="plain" title="Limites" href={planningHref} headingLevel={2}>
+          <BudgetHighlights overview={budgets} planningHref={planningHref} />
+        </Panel>
       </div>
 
       <Panel
@@ -159,15 +150,21 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/painel">, "se
         />
       </Panel>
 
-      <Panel
-        variant="plain"
-        title="Últimas movimentações"
-        href="/movimentacoes"
-        headingLevel={2}
-        className="max-w-3xl"
-      >
-        <RecentTransactions items={recent} categories={categories} today={today} />
-      </Panel>
+      {/* No celular, os gastos por categoria vêm antes da lista (resumo antes do detalhe). */}
+      <div className={`grid items-start gap-10 lg:gap-12 xl:gap-16 ${COLUMNS}`}>
+        <Panel variant="plain" title="Últimas movimentações" href="/movimentacoes" headingLevel={2}>
+          <RecentTransactions items={recent} categories={categories} today={today} />
+        </Panel>
+        <Panel
+          variant="plain"
+          title="Gastos por categoria"
+          href={monthTransactionsHref(month, { kind: "expense" })}
+          headingLevel={2}
+          className="max-lg:order-first"
+        >
+          <CategorySpending month={month} totals={spending} categories={categories} />
+        </Panel>
+      </div>
     </>
   );
 }
@@ -193,10 +190,7 @@ function DashboardSkeleton() {
       </div>
       <div className={`grid items-start gap-10 lg:gap-12 xl:gap-16 ${COLUMNS}`}>
         <Skeleton className="h-80 rounded-xl" />
-        <div className="grid gap-10">
-          {section(2)}
-          {section(3)}
-        </div>
+        {section(3)}
       </div>
       <div className="grid gap-6 border-t pt-4">
         <Skeleton className="h-5 w-48" />

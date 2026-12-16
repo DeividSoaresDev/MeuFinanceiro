@@ -30,7 +30,8 @@ const sizeClasses: Record<MoneySize, { root: string; symbol: string; fraction: s
   display: {
     root: "font-display text-[3.25rem] leading-none font-medium tracking-[-0.025em] sm:text-[4rem] lg:text-[4.75rem] [font-optical-sizing:auto]",
     symbol: "mr-2 self-start pt-[0.3em] font-sans text-base font-medium text-muted-foreground",
-    fraction: "text-[0.42em] self-start pt-[0.16em] tracking-normal",
+    // Centavos menores, na linha de base: a vírgula continua legível como vírgula.
+    fraction: "text-[0.45em] tracking-normal",
   },
 };
 

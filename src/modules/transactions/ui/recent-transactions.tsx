@@ -45,7 +45,8 @@ export function RecentTransactions({
           <h4 id={`recente-${group.date}`} className="text-xs font-medium text-muted-foreground">
             {dayLabel(group.date, today)}
           </h4>
-          <ul className="divide-y rounded-lg ring-1 ring-foreground/10">
+          {/* Sem caixa: só réguas entre as linhas (no painel, a única caixa é o Resultado). */}
+          <ul className="divide-y border-y">
             {group.items.map((item) => (
               <li key={item.id}>
                 <TransactionRow item={item} category={byId.get(item.categoryId)} />

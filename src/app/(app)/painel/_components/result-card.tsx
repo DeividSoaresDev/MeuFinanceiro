@@ -34,7 +34,8 @@ export function ResultCard({
       aria-labelledby="resultado-titulo"
       className="relative isolate overflow-hidden rounded-xl border bg-note px-6 pt-7 pb-6 sm:px-10 sm:pt-10 sm:pb-8"
     >
-      <Guilloche className="absolute top-1/2 -right-40 -z-10 size-[24rem] -translate-y-1/2 sm:-right-24 sm:size-[30rem]" />
+      {/* Na borda direita, longe do número: gravura de fundo, não ornamento. */}
+      <Guilloche className="absolute top-1/2 -right-52 -z-10 size-[22rem] -translate-y-1/2 sm:-right-44 sm:size-[28rem]" />
       <h2 id="resultado-titulo" className="text-sm font-medium text-muted-foreground">
         Resultado do mês
       </h2>
