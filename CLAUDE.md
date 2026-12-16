@@ -23,7 +23,9 @@ de qualquer funcionalidade nova.
 > `.webm`/`.mp4`), e de novo com `5612903` (palco de boas-vindas em entrar e criar conta):
 > `test:e2e:prod-url` 40/40 contra a URL publicada, mídias servidas com 200;
 > antes, `check` (723), `test:e2e`/`test:e2e:prod` (40) e `test:e2e:real:prod` (28 + 1 pulado)
-> passando. Falta: conferir à mão cadastro,
+> passando. **Deploy em 2026-12-16** (commit `4949cb9`, redesign "extrato de banco privado"):
+> `check` (723), `test:e2e` (40) e `test:e2e:real:prod` (28 + 1 pulado) antes;
+> `test:e2e:prod-url` 40/40 depois; vídeos removidos (imagem estática servida com 200). Falta: conferir à mão cadastro,
 > e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
 > (ver `docs/DEPLOY.md`). Repositório remoto **privado** no GitHub desde 2026-12-15:
 > https://github.com/DeividSoaresDev/MeuFinanceiro (`origin`, `main`). A Vercel não está ligada
