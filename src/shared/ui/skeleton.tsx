@@ -4,7 +4,8 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("animate-pulse rounded-md bg-muted", className)}
+      // Estático: sem pulsar (nenhuma animação automática). A forma acompanha o conteúdo real.
+      className={cn("rounded-md bg-muted", className)}
       {...props}
     />
   );

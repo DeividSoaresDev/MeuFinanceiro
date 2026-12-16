@@ -13,6 +13,7 @@ import { BottomNav, CategoriesShortcut, SideNav } from "./_components/app-nav";
 // otimista, e a RLS protege o banco).
 //
 // Celular primeiro: navegação inferior com o botão "Lançar" no centro; no computador, lateral.
+// Navegação só em texto: ícones ficam para estados e alertas.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -42,13 +43,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <div className="flex flex-1">
-        <aside className="hidden w-60 shrink-0 border-r p-4 md:block">
-          <SideNav className="sticky top-4" />
+        <aside className="hidden w-56 shrink-0 border-r px-5 py-8 md:block">
+          <SideNav className="sticky top-8" />
         </aside>
         <main
           id="conteudo"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-10"
+          className="min-w-0 flex-1 px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-12 lg:px-10 lg:pt-10"
         >
           {children}
         </main>

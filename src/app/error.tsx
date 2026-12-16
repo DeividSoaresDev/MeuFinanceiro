@@ -20,7 +20,7 @@ export default function ErrorPage({
       className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center"
     >
       <BrandMark className="size-10" />
-      <h1 className="font-display text-2xl font-semibold tracking-tight">Algo deu errado</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Algo deu errado</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
         Não foi possível carregar esta página. Seus registros não foram alterados. Tente de novo em
         instantes.

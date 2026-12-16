@@ -21,15 +21,16 @@ const MINUS = "−"; // sinal de menos tipográfico (mesma largura do "+")
 const sizeClasses: Record<MoneySize, { root: string; symbol: string; fraction: string }> = {
   sm: { root: "text-sm", symbol: "", fraction: "" },
   md: { root: "text-base", symbol: "", fraction: "" },
+  // Plex Sans: a Bodoni fica só no Resultado do mês (display) e na marca.
   lg: {
-    root: "font-display text-2xl font-medium tracking-tight [font-optical-sizing:auto]",
-    symbol: "mr-1 font-sans text-sm font-medium text-muted-foreground",
-    fraction: "text-lg",
+    root: "text-xl font-semibold tracking-tight",
+    symbol: "mr-1 text-sm font-medium text-muted-foreground",
+    fraction: "text-base",
   },
   display: {
-    root: "font-display text-[2.5rem] leading-none font-medium tracking-[-0.02em] sm:text-[3.5rem] [font-optical-sizing:auto]",
-    symbol: "mr-1.5 self-start pt-[0.35em] font-sans text-base font-medium text-muted-foreground",
-    fraction: "text-[0.5em] self-start pt-[0.18em] tracking-normal",
+    root: "font-display text-[3.25rem] leading-none font-medium tracking-[-0.025em] sm:text-[4rem] lg:text-[4.75rem] [font-optical-sizing:auto]",
+    symbol: "mr-2 self-start pt-[0.3em] font-sans text-base font-medium text-muted-foreground",
+    fraction: "text-[0.42em] self-start pt-[0.16em] tracking-normal",
   },
 };
 

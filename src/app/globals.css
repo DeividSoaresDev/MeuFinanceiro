@@ -3,13 +3,13 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Identidade visual do MeuFinanceiro — direção "papel-moeda".
+ * Identidade visual do MeuFinanceiro — "extrato de banco privado".
  *
- * Papel de algodão (levemente quente, nunca branco puro), tinta de gravura e anil profundo
- * (a cor das gravuras de segurança das cédulas). O anil é acento raro: ação principal, foco,
- * cédula. Contrastes verificados (WCAG): textos ≥ 5,4:1 nos dois temas; bordas de campos ≥ 3:1.
- * Paleta de gráficos validada para daltonismo (protan/deutan/tritan) nos dois temas.
- * O tema escuro é escolhido, não invertido: "tinta noturna", azul profundo em vez de preto.
+ * Papel branco levemente frio e neutro, tinta de gravura e anil profundo (a cor das gravuras de
+ * segurança das cédulas). O anil é acento raro: ação principal, foco, item ativo. Uma única
+ * superfície com caixa por tela (o Resultado do mês); o resto se organiza por tipografia e
+ * réguas finas. Contrastes verificados (WCAG): textos ≥ 5,2:1 nos dois temas, inclusive sobre a
+ * superfície do Resultado; bordas de campos ≥ 3:1. Paleta de gráficos validada para daltonismo.
  */
 
 /*
@@ -92,103 +92,97 @@
   color-scheme: light;
   --radius: 0.5rem;
 
-  --background: #f2f1ea; /* papel de algodão */
+  --background: #f7f8fa; /* papel: branco frio e neutro */
   --foreground: #141c2b; /* tinta de gravura */
-  --card: #fbfaf6; /* nunca branco puro */
+  --card: #fdfdfe;
   --card-foreground: #141c2b;
-  --popover: #fbfaf6;
+  --popover: #fdfdfe;
   --popover-foreground: #141c2b;
   --primary: #2b3a9f; /* anil de gravura */
-  --primary-foreground: #fbfaf6;
-  --secondary: #e8e6dd;
+  --primary-foreground: #fdfdfe;
+  --secondary: #eceef2;
   --secondary-foreground: #141c2b;
-  --muted: #eae8e0;
-  --muted-foreground: #565f6b;
-  --accent: #e6e8f5;
+  --muted: #eef0f3;
+  --muted-foreground: #5a6270;
+  --accent: #e9ebf7;
   --accent-foreground: #24318c;
   --destructive: #b03a2e;
-  --border: #d9d6cb; /* réguas */
-  --input: #7a817c; /* borda de campos: ≥ 3:1 */
+  --border: #e3e6eb; /* réguas */
+  --input: #7a818c; /* borda de campos: ≥ 3:1 */
   --ring: #2b3a9f;
 
   --positive: #17734f;
   --negative: #b03a2e;
   --warning: #8a5a00;
-  --positive-soft: #e3f1ea;
-  --negative-soft: #f8e6e3;
-  --warning-soft: #f6ecd6;
+  --positive-soft: #e4f1eb;
+  --negative-soft: #f8e7e4;
+  --warning-soft: #f6eedb;
 
-  --note: #ecedf5;
+  /* Superfície do Resultado do mês e traço da gravura. */
+  --note: #f1f2f8;
   --note-line: #2b3a9f;
-
-  /* Relevo dos botões secundários (btn-paper). */
-  --paper-sheen: 55%;
-  --paper-shadow: color-mix(in oklab, #141c2b 16%, transparent);
 
   --chart-1: #2b3a9f;
   --chart-2: #c46a2b;
   --chart-3: #8a4f9e;
   --chart-4: #138a62;
-  --chart-grid: #e4e1d7;
+  --chart-grid: #e8eaee;
 
-  --sidebar: #ebe9e1;
+  --sidebar: #f7f8fa;
   --sidebar-foreground: #141c2b;
   --sidebar-primary: #2b3a9f;
-  --sidebar-primary-foreground: #fbfaf6;
-  --sidebar-accent: #e0ddd2;
+  --sidebar-primary-foreground: #fdfdfe;
+  --sidebar-accent: #eceef2;
   --sidebar-accent-foreground: #141c2b;
-  --sidebar-border: #d9d6cb;
+  --sidebar-border: #e3e6eb;
   --sidebar-ring: #2b3a9f;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #0f1622; /* tinta noturna */
-  --foreground: #ebe9e1;
-  --card: #151f2d;
-  --card-foreground: #ebe9e1;
-  --popover: #1a2535;
-  --popover-foreground: #ebe9e1;
+  --background: #0e131b; /* tinta noturna, neutra */
+  --foreground: #e8eaee;
+  --card: #141a24;
+  --card-foreground: #e8eaee;
+  --popover: #19202c;
+  --popover-foreground: #e8eaee;
   --primary: #8d9bfa;
-  --primary-foreground: #0f1622;
-  --secondary: #1f2a3a;
-  --secondary-foreground: #ebe9e1;
-  --muted: #1b2533;
-  --muted-foreground: #97a3af;
-  --accent: #1e2a44;
+  --primary-foreground: #0e131b;
+  --secondary: #1c2330;
+  --secondary-foreground: #e8eaee;
+  --muted: #1a212c;
+  --muted-foreground: #98a1ae;
+  --accent: #1d2540;
   --accent-foreground: #c3cbff;
   --destructive: #f2907f;
-  --border: #2a3647;
+  --border: #252d3a;
   --input: #5e6e84;
   --ring: #8d9bfa;
 
   --positive: #5bc497;
   --negative: #f2907f;
   --warning: #e0b252;
-  --positive-soft: #15302a;
-  --negative-soft: #3a2024;
-  --warning-soft: #33291a;
+  --positive-soft: #142b25;
+  --negative-soft: #35201f;
+  --warning-soft: #2f2718;
 
-  --note: #18223a;
+  --note: #161d2c;
   --note-line: #8d9bfa;
-
-  --paper-sheen: 6%;
-  --paper-shadow: color-mix(in oklab, black 45%, transparent);
 
   --chart-1: #7c8cf2;
   --chart-2: #d9813f;
   --chart-3: #b57ad0;
   --chart-4: #3fae80;
-  --chart-grid: #233042;
+  --chart-grid: #1f2733;
 
-  --sidebar: #0c121c;
-  --sidebar-foreground: #ebe9e1;
+  --sidebar: #0e131b;
+  --sidebar-foreground: #e8eaee;
   --sidebar-primary: #8d9bfa;
-  --sidebar-primary-foreground: #0f1622;
-  --sidebar-accent: #1a2535;
-  --sidebar-accent-foreground: #ebe9e1;
-  --sidebar-border: #222d3d;
+  --sidebar-primary-foreground: #0e131b;
+  --sidebar-accent: #1a212c;
+  --sidebar-accent-foreground: #e8eaee;
+  --sidebar-border: #252d3a;
   --sidebar-ring: #8d9bfa;
 }
 
@@ -225,122 +219,23 @@
 }
 
 /*
- * Acabamento dos botões: "tinta em relevo" (talho-doce). A ação principal tem a tinta anil com
- * leve gradiente, fio de luz no topo e sombra de impressão; ao pressionar, afunda no papel.
- * As secundárias são papel sobre papel, com o mesmo fio de luz. Tudo derivado dos tokens
- * (color-mix), então os dois temas e o contraste dos textos continuam os mesmos.
- * No modo de alto contraste (forced-colors) o navegador descarta gradientes e sombras.
+ * Movimento: nenhuma animação automática, exceto a entrada única do Resultado do mês.
+ * Transições só em resposta a uma ação do usuário (hover, foco, pressionar).
+ * Com "reduzir movimento", a regra abaixo leva tudo direto ao quadro final.
  */
-@utility btn-ink {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--primary) 86%, white) 0%,
-    var(--primary) 52%,
-    color-mix(in oklab, var(--primary) 88%, black) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 24%, transparent),
-    inset 0 -1px 0 color-mix(in oklab, black 22%, transparent),
-    0 1px 1px color-mix(in oklab, var(--foreground) 14%, transparent),
-    0 4px 10px -4px color-mix(in oklab, var(--primary) 55%, transparent);
-  transition-property: filter, box-shadow, transform, background-color;
-  transition-duration: 160ms;
-  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  &:hover {
-    filter: brightness(1.07) saturate(1.05);
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
-      inset 0 -1px 0 color-mix(in oklab, black 22%, transparent),
-      0 1px 2px color-mix(in oklab, var(--foreground) 16%, transparent),
-      0 8px 18px -6px color-mix(in oklab, var(--primary) 60%, transparent);
-  }
-
-  &:active {
-    filter: brightness(0.97);
-    box-shadow:
-      inset 0 2px 4px color-mix(in oklab, black 28%, transparent),
-      0 1px 1px color-mix(in oklab, var(--foreground) 10%, transparent);
-  }
-}
-
-@utility btn-paper {
-  background-image: linear-gradient(
-    180deg,
-    var(--card) 0%,
-    color-mix(in oklab, var(--card) 70%, var(--background)) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white var(--paper-sheen), transparent),
-    0 1px 1px var(--paper-shadow);
-  transition-property: filter, box-shadow, transform, background-color, border-color, color;
-  transition-duration: 160ms;
-  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  &:hover {
-    border-color: color-mix(in oklab, var(--foreground) 28%, var(--border));
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, white var(--paper-sheen), transparent),
-      0 3px 8px -4px var(--paper-shadow);
-  }
-
-  &:active {
-    box-shadow: inset 0 1px 3px var(--paper-shadow);
-  }
-}
-
-/*
- * Palco de boas-vindas (entrar e criar conta). Com "reduzir movimento", a regra abaixo encurta
- * tudo para o quadro final: o texto aparece já no lugar, a roseta já desenhada, sem deriva.
- */
-@keyframes mf-drift {
-  from {
-    transform: scale(1.06) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.16) translate3d(-2%, -1.5%, 0);
-  }
-}
-
-@keyframes mf-rise {
+@keyframes mf-enter {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
-@keyframes mf-engrave {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Câmera lenta sobre a gravura (vai e volta). */
-@utility animate-drift {
-  animation: mf-drift 38s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-/* Entrada em cascata: atraso por elemento com [animation-delay:…]. */
-@utility animate-rise {
-  animation: mf-rise 1s var(--ease-out-quiet) both;
-}
-
-/* A roseta se grava sozinha: o traço (pathLength=1) é revelado do início ao fim. */
-@utility animate-engrave {
-  & path {
-    stroke-dasharray: 1;
-    animation: mf-engrave 5.5s cubic-bezier(0.45, 0, 0.2, 1) 0.3s both;
-  }
+@utility animate-enter {
+  animation: mf-enter 520ms var(--ease-out-quiet) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

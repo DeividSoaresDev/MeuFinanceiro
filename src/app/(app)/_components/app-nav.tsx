@@ -1,32 +1,22 @@
 "use client";
 
-import {
-  CalendarRange,
-  LayoutDashboard,
-  ListOrdered,
-  Plus,
-  Tags,
-  Target,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { cn } from "cn";
 
-type NavItem = { href: string; label: string; Icon: LucideIcon };
+type NavItem = { href: string; label: string };
 
 export const NEW_TRANSACTION_PATH = "/movimentacoes/nova";
 
-const DASHBOARD: NavItem = { href: "/painel", label: "Painel", Icon: LayoutDashboard };
-const TRANSACTIONS: NavItem = {
-  href: "/movimentacoes",
-  label: "Movimentações",
-  Icon: ListOrdered,
-};
-const PLANNING: NavItem = { href: "/planejamento", label: "Planejamento", Icon: Target };
-const HISTORY: NavItem = { href: "/historico", label: "Histórico", Icon: CalendarRange };
-const CATEGORIES: NavItem = { href: "/categorias", label: "Categorias", Icon: Tags };
+const DASHBOARD: NavItem = { href: "/painel", label: "Painel" };
+const TRANSACTIONS: NavItem = { href: "/movimentacoes", label: "Movimentações" };
+const PLANNING: NavItem = { href: "/planejamento", label: "Planejamento" };
+const HISTORY: NavItem = { href: "/historico", label: "Histórico" };
+const CATEGORIES: NavItem = { href: "/categorias", label: "Categorias" };
+
+/** Ação principal: mesmo nome em todo o fluxo (menu, página e estados vazios). */
+const NEW_TRANSACTION_LABEL = "Lançar";
 
 /** Item ativo: a própria rota ou uma sub-rota (exceto "Lançar", que tem botão próprio). */
 function isActive(pathname: string, href: string): boolean {
@@ -51,23 +41,26 @@ function withPathname<P extends object>(View: (props: P & { pathname: string }) 
   };
 }
 
-/** Navegação lateral (computador). */
+const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const PRIMARY_ACTION =
+  "inline-flex items-center justify-center rounded-md border border-primary bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+/** Navegação lateral (computador): só texto, com um fio anil no item ativo. */
 type NavProps = { className?: string };
 
 export const SideNav = withPathname<NavProps>(SideNavView);
 
 function SideNavView({ className, pathname }: { className?: string; pathname: string }) {
   return (
-    <nav aria-label="Principal" className={cn("grid gap-1", className)}>
+    <nav aria-label="Principal" className={cn("grid gap-0.5", className)}>
       <Link
         href={NEW_TRANSACTION_PATH}
         aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
-        className="mb-3 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary btn-ink px-4 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={cn(PRIMARY_ACTION, "mb-6 h-10 px-4")}
       >
-        <Plus className="size-4" aria-hidden />
-        Lançar
+        {NEW_TRANSACTION_LABEL}
       </Link>
-      {[DASHBOARD, TRANSACTIONS, PLANNING, HISTORY, CATEGORIES].map(({ href, label, Icon }) => {
+      {[DASHBOARD, TRANSACTIONS, PLANNING, HISTORY, CATEGORIES].map(({ href, label }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -75,11 +68,12 @@ function SideNavView({ className, pathname }: { className?: string; pathname: st
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              active && "bg-accent font-medium text-accent-foreground hover:bg-accent",
+              "relative flex h-10 items-center rounded-sm pl-4 text-sm text-muted-foreground transition-colors hover:text-foreground",
+              FOCUS,
+              active &&
+                "font-medium text-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary",
             )}
           >
-            <Icon className="size-4" aria-hidden />
             {label}
           </Link>
         );
@@ -88,14 +82,14 @@ function SideNavView({ className, pathname }: { className?: string; pathname: st
   );
 }
 
-/** Navegação inferior (celular), com o botão de lançamento no centro. */
+/** Navegação inferior (celular): texto, fio no item ativo e "Lançar" no centro. */
 export const BottomNav = withPathname<NavProps>(BottomNavView);
 
 function BottomNavView({ className, pathname }: { className?: string; pathname: string }) {
   const left = [DASHBOARD, TRANSACTIONS];
   const right = [PLANNING, HISTORY];
 
-  const item = ({ href, label, Icon }: NavItem) => {
+  const item = ({ href, label }: NavItem) => {
     const active = isActive(pathname, href);
     return (
       <Link
@@ -103,11 +97,12 @@ function BottomNavView({ className, pathname }: { className?: string; pathname: 
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[0.6875rem] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          active && "font-medium text-foreground",
+          "relative flex min-w-0 flex-1 items-center justify-center rounded-sm px-0.5 text-2xs text-muted-foreground",
+          FOCUS,
+          active &&
+            "font-medium text-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-full before:bg-primary",
         )}
       >
-        <Icon className={cn("size-5", active && "text-primary")} aria-hidden />
         <span className="max-w-full truncate">{label}</span>
       </Link>
     );
@@ -117,20 +112,20 @@ function BottomNavView({ className, pathname }: { className?: string; pathname: 
     <nav
       aria-label="Principal"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur",
+        "fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)]",
         className,
       )}
     >
       <div className="mx-auto flex h-16 max-w-md items-stretch gap-1 px-2">
         {left.map(item)}
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex shrink-0 items-center justify-center px-1">
           <Link
             href={NEW_TRANSACTION_PATH}
             aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
             aria-label="Lançar movimentação"
-            className="flex size-12 items-center justify-center rounded-full bg-primary btn-ink text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className={cn(PRIMARY_ACTION, "h-11 px-4")}
           >
-            <Plus className="size-6" aria-hidden />
+            {NEW_TRANSACTION_LABEL}
           </Link>
         </div>
         {right.map(item)}
@@ -147,16 +142,15 @@ function CategoriesShortcutView({ className, pathname }: { className?: string; p
   return (
     <Link
       href={CATEGORIES.href}
-      aria-label="Categorias"
-      title="Categorias"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-        active && "bg-accent text-accent-foreground",
+        "inline-flex h-11 items-center rounded-sm px-2 text-sm text-muted-foreground hover:text-foreground",
+        FOCUS,
+        active && "font-medium text-foreground underline decoration-primary underline-offset-8",
         className,
       )}
     >
-      <Tags className="size-4" aria-hidden />
+      {CATEGORIES.label}
     </Link>
   );
 }

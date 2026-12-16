@@ -44,7 +44,7 @@ export default function HistoryPage({ searchParams }: PageProps<"/historico">) {
     // (que rolam dentro de overflow-x-auto) e a página inteira ganha rolagem horizontal.
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6">
       <div className="grid gap-1">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Histórico</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Histórico</h1>
         <p className="text-sm text-muted-foreground">
           Meses anteriores, evolução das despesas e comparação entre períodos.
         </p>

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Lançar · MeuFinanceiro" };
 export default function NewTransactionPage({ searchParams }: PageProps<"/movimentacoes/nova">) {
   return (
     <div className="mx-auto grid max-w-xl gap-6">
-      <h1 className="font-display text-3xl font-semibold tracking-tight">Lançar</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Lançar</h1>
       <Suspense fallback={<Skeleton className="h-[32rem] w-full rounded-xl" />}>
         <NewTransactionContent searchParams={searchParams} />
       </Suspense>

@@ -15,7 +15,7 @@ export default function TransactionsPage({ searchParams }: PageProps<"/movimenta
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Movimentações</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Movimentações</h1>
         <Link
           href="/movimentacoes/nova"
           className={buttonVariants({ className: "hidden h-10 px-4 md:inline-flex" })}

@@ -10,7 +10,7 @@ export default function CategoriesPage({ searchParams }: PageProps<"/categorias"
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="grid gap-1">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Categorias</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Categorias</h1>
         <p className="text-sm text-muted-foreground">
           Organize suas receitas e despesas. A ordem daqui é a ordem do lançamento.
         </p>

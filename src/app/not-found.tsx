@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
       <BrandMark className="size-10" />
-      <h1 className="font-display text-2xl font-semibold tracking-tight">Página não encontrada</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Página não encontrada</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
         O endereço não existe ou não está disponível para a sua conta.
       </p>

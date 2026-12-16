@@ -27,7 +27,7 @@ export default function PlanningPage({ searchParams }: PageProps<"/planejamento"
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="grid gap-1">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Planejamento</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Planejamento</h1>
         <p className="text-sm text-muted-foreground">
           Limite mensal por categoria de despesa. Cada limite vale até ser alterado.
         </p>

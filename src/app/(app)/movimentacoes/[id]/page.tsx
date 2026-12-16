@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Editar movimentação · MeuFinancei
 export default function EditTransactionPage({ params }: PageProps<"/movimentacoes/[id]">) {
   return (
     <div className="mx-auto grid max-w-xl gap-6">
-      <h1 className="font-display text-3xl font-semibold tracking-tight">Editar movimentação</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Editar movimentação</h1>
       <Suspense fallback={<Skeleton className="h-[32rem] w-full rounded-xl" />}>
         <EditTransactionContent params={params} />
       </Suspense>
