@@ -34,7 +34,8 @@ export function BudgetHighlights({
   }
 
   const { summary } = overview;
-  const attention = summary.over > 0 || summary.warning > 0;
+  // Cada linha já diz o próprio estado: o resumo só aparece quando há linhas escondidas.
+  const attention = (summary.over > 0 || summary.warning > 0) && limited.length > VISIBLE;
   return (
     <div className="grid gap-5">
       {attention && (

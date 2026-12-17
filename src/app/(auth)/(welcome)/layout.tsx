@@ -21,8 +21,9 @@ export default function WelcomeLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <WelcomeStage />
-      <div className="relative flex flex-col items-center justify-center px-4 pt-16 pb-12 sm:px-8 lg:px-12">
-        <ThemeToggle className="absolute top-4 right-4" />
+      <div className="relative flex flex-col items-center justify-center px-4 pt-10 pb-12 sm:px-8 lg:px-12">
+        {/* Computador: no canto do formulário. Celular: na barra do palco (abaixo). */}
+        <ThemeToggle className="absolute top-4 right-4 hidden lg:inline-flex" />
         <div className="w-full max-w-sm">{children}</div>
       </div>
     </main>
@@ -34,13 +35,16 @@ function WelcomeStage() {
     <div className="dark relative isolate flex flex-col bg-background px-6 pt-6 pb-10 text-foreground sm:px-10 lg:min-h-dvh lg:px-14 lg:py-12 xl:px-20">
       <BanknoteBackdrop />
 
-      <Link
-        href="/"
-        aria-label="MeuFinanceiro, página inicial"
-        className="self-start rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Wordmark />
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          aria-label="MeuFinanceiro, página inicial"
+          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Wordmark />
+        </Link>
+        <ThemeToggle className="lg:hidden" />
+      </div>
 
       <div className="mt-12 grid max-w-lg gap-6 lg:my-auto">
         <p className="grid gap-1">

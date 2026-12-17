@@ -1,7 +1,7 @@
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { cn } from "cn";
 
-import { CategoryIcon, type Category } from "@/modules/categories";
+import type { Category } from "@/modules/categories";
 import { addDays, formatCalendarDate, type IsoDate } from "@/shared/lib/dates";
 import { negate } from "@/shared/lib/money";
 import { buttonVariants } from "@/shared/ui/button";
@@ -114,18 +114,35 @@ export function TransactionList({
   );
 }
 
-export function TransactionRow({ item, category }: { item: Transaction; category?: Category }) {
+/**
+ * Uma movimentação: descrição, categoria e valor com sinal. Sem ícone de categoria nem seta: o
+ * nome da categoria já está escrito, e a linha inteira é o link.
+ * `flush`: sem recuo lateral, para listas sem caixa (painel), alinhadas aos títulos.
+ */
+export function TransactionRow({
+  item,
+  category,
+  flush = false,
+}: {
+  item: Transaction;
+  category?: Category;
+  flush?: boolean;
+}) {
   const categoryName = category?.name ?? "Categoria";
   const title = item.description ?? categoryName;
   const kindLabel = TRANSACTION_KIND_LABEL[item.kind];
   return (
     <Link
       href={`/movimentacoes/${item.id}`}
-      className="flex items-center gap-3 px-3 py-3 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className={cn(
+        "group flex min-h-14 items-center gap-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        flush ? "rounded-sm" : "px-4 hover:bg-muted/50",
+      )}
     >
-      <CategoryIcon icon={category?.icon ?? "other"} />
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">
+          {title}
+        </span>
         <span className="truncate text-xs text-muted-foreground">
           <span className="sr-only">{kindLabel}, </span>
           {categoryName}
@@ -133,7 +150,6 @@ export function TransactionRow({ item, category }: { item: Transaction; category
         </span>
       </span>
       <Money value={item.kind === "income" ? item.amount : negate(item.amount)} tone="flow" />
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }

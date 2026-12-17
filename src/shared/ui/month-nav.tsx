@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cn } from "cn";
 
 const ARROW =
-  "inline-flex size-10 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Navegação entre meses por links (funciona sem JavaScript e mantém o mês na URL).

@@ -49,7 +49,7 @@ export function RecentTransactions({
           <ul className="divide-y border-y">
             {group.items.map((item) => (
               <li key={item.id}>
-                <TransactionRow item={item} category={byId.get(item.categoryId)} />
+                <TransactionRow item={item} category={byId.get(item.categoryId)} flush />
               </li>
             ))}
           </ul>

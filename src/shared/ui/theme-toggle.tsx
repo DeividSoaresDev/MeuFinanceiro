@@ -86,7 +86,8 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => setPreference(value)}
             className={cn(
-              "inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              // Alvo de toque de 44 px no celular; mais compacto com ponteiro fino.
+              "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-8",
               selected && "bg-accent text-accent-foreground hover:text-accent-foreground",
             )}
           >
