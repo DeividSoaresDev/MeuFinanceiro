@@ -24,6 +24,8 @@ export default defineConfig({
     // Trace só dos que falham, sem o filme de capturas de tela (grava em disco durante todo
     // teste; as fotografias do DOM bastam para diagnosticar e ocupam bem menos).
     trace: { mode: "retain-on-failure", screenshots: false, snapshots: true },
+    // Sem a abertura em vídeo cobrindo entrar/criar conta (testada em ../intro.spec.ts).
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     { name: "setup", testMatch: /users\.setup\.ts/, teardown: "teardown" },

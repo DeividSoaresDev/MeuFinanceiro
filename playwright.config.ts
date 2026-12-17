@@ -47,6 +47,9 @@ export default defineConfig({
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
     trace: "on-first-retry",
+    // "Reduzir movimento": sem a abertura em vídeo cobrindo entrar/criar conta. A abertura tem
+    // os próprios testes (intro.spec.ts), que voltam a "no-preference".
+    contextOptions: { reducedMotion: "reduce" },
   },
   // Desktop e celular: a experiência nos dois é requisito do produto.
   projects: [

@@ -216,9 +216,11 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 ## Identidade visual
 
 - Direção "extrato de banco privado" (2026-12-16; o papel-moeda segue como conceito, com
-  execução contida): papel `#f7f8fa` (branco frio e neutro), superfícies `#fdfdfe`, tinta
-  `#141c2b`, grafite `#5a6270`, réguas `#e3e6eb`, anil `#2b3a9f` como acento raro; tema escuro
-  `#0e131b`, texto `#e8eaee`. Contraste AA conferido nos dois temas. Tokens em
+  execução contida). Paleta "cédula" (2026-12-17, tirada do vídeo de abertura): papel `#f4f7f7`,
+  superfícies `#fcfdfd`, tinta `#0e191d`, grafite `#55636a`, réguas `#dde5e6`, verde-cédula
+  `#0a7563` como acento raro; tema escuro ardósia `#0a1013`, texto `#e6ecec`, acento menta
+  `#56c9a6`. Receita (`positive`) é um verde-folha distinto do verde da marca; o antigo anil
+  ficou só como `--chart-4`. Contraste AA conferido nos dois temas. Tokens em
   `src/app/globals.css`; usar sempre os tokens (`bg-card`, `text-positive`…), nunca hex.
 - **Uma única superfície com caixa por tela no painel: o Resultado do mês.** O resto é
   tipografia e réguas finas (`Panel variant="plain"`); o título da seção é o link (`href`), sem
@@ -232,7 +234,7 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   (`animate-enter`); esqueletos estáticos com a forma do conteúdo. Estados vazios só com texto
   de orientação ("Lance sua primeira despesa"), sem ícone. Ação de criar: sempre "Lançar".
 - Ícones só onde carregam significado (estados, alertas, tema, navegação de mês); navegação
-  lateral e inferior só em texto, com fio anil no item ativo.
+  lateral e inferior só em texto, com fio verde (`primary`) no item ativo.
 - Cor nunca é o único sinal: sinal +/−, ícone ou texto sempre junto. Vermelho só para o que exige
   atenção (limite ultrapassado, erro, resultado negativo).
 - Valores: componente `Money` (sinal U+2212; tons `neutral`, `flow` e `result`);
@@ -242,11 +244,16 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   rótulos diretos; período atual em cor cheia, os outros atenuados); tabela de dados acessível; o desenho (Recharts, `*-plot.tsx`) é carregado sob demanda e só no cliente
   (`next/dynamic` com `ssr: false`), com esqueleto do mesmo tamanho.
 - Ícones de categoria monocromáticos (`CategoryIcon`, módulo `categories`).
-- Botões (`shared/ui/button.tsx`): anil chapado com borda de 1 px e anel de foco deslocado;
+- Botões (`shared/ui/button.tsx`): verde-cédula chapado com borda de 1 px e anel de foco deslocado;
   secundários com borda `input`. Sem gradiente, brilho interno nem sombra colorida.
 - Telas de acesso: entrar e criar conta (`(auth)/(welcome)`): palco escuro (classe `dark`
-  local) com a gravura em imagem estática (`BanknoteBackdrop`, `public/media/cedula-gravura.jpg`),
-  uma única saudação ("Boas-vindas ao MeuFinanceiro") e as três perguntas, sem animação.
+  local) com o último quadro do vídeo de abertura em imagem estática (`BanknoteBackdrop`,
+  `public/intro/cedula-final.jpg`), uma única saudação ("Boas-vindas ao MeuFinanceiro") e as três
+  perguntas. Abertura em vídeo (`shared/ui/intro-video.tsx` + `IntroBootScript` no `<head>`): só
+  em `/`, `/entrar` e `/cadastro`, uma vez por aba (`sessionStorage` `mf-intro-vista`), pulada com
+  "reduzir movimento" ou economia de dados; ao fim encolhe até o palco (`data-intro-target`). É a
+  única animação automática além do Resultado. Os testes e2e rodam com `reducedMotion: "reduce"`
+  para não ter o vídeo por cima; `tests/e2e/intro.spec.ts` cobre a abertura.
   Recuperar e redefinir senha (`(auth)/(simple)`): cartão central sobre o papel liso. Arquivo estático novo com extensão fora do
   `matcher` de `src/proxy.ts` é redirecionado para o login: incluir a extensão lá.
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).

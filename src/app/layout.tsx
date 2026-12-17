@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, IBM_Plex_Sans } from "next/font/google";
 
+import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/modules/auth";
+import { IntroBootScript, IntroVideo } from "@/shared/ui/intro-video";
 import { ThemeScript } from "@/shared/ui/theme-script";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
@@ -32,16 +34,20 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
+// Onde a abertura em vídeo pode aparecer (uma vez por aba).
+const INTRO_PATHS = ["/", SIGN_IN_PATH, SIGN_UP_PATH] as const;
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e131b" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f7f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1013" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: a classe "dark" é aplicada pelo ThemeScript antes da hidratação.
+    // suppressHydrationWarning: a classe "dark" (ThemeScript) e o atributo data-intro
+    // (IntroBootScript) são aplicados antes da hidratação.
     <html
       lang="pt-BR"
       className={`${sans.variable} ${display.variable} h-full`}
@@ -49,8 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <ThemeScript />
+        <IntroBootScript paths={INTRO_PATHS} />
       </head>
       <body className="min-h-full">
+        <IntroVideo homePath="/" destination={SIGN_IN_PATH} />
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

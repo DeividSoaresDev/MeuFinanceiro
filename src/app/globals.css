@@ -3,10 +3,10 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Identidade visual do MeuFinanceiro — "extrato de banco privado".
+ * Identidade visual do MeuFinanceiro — paleta "cédula" (2026-12-16), tirada do vídeo de abertura.
  *
- * Papel branco levemente frio e neutro, tinta de gravura e anil profundo (a cor das gravuras de
- * segurança das cédulas). O anil é acento raro: ação principal, foco, item ativo. Uma única
+ * Papel levemente esverdeado, tinta de ardósia e verde-cédula (menta no tema escuro). O verde é
+ * acento raro: ação principal, foco, item ativo. Receitas usam um verde-folha distinto. Uma única
  * superfície com caixa por tela (o Resultado do mês); o resto se organiza por tipografia e
  * réguas finas. Contrastes verificados (WCAG): textos ≥ 5,2:1 nos dois temas, inclusive sobre a
  * superfície do Resultado; bordas de campos ≥ 3:1. Paleta de gráficos validada para daltonismo.
@@ -58,7 +58,7 @@
   /* Superfície do cartão de Resultado do mês (a única caixa do painel). */
   --color-note: var(--note);
 
-  /* Gráficos: ordem fixa (anil, cobre, ameixa, verde-pinho). */
+  /* Gráficos: ordem fixa (verde-cédula, cobre, ameixa, anil). */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -91,96 +91,96 @@
   color-scheme: light;
   --radius: 0.5rem;
 
-  --background: #f7f8fa; /* papel: branco frio e neutro */
-  --foreground: #141c2b; /* tinta de gravura */
-  --card: #fdfdfe;
-  --card-foreground: #141c2b;
-  --popover: #fdfdfe;
-  --popover-foreground: #141c2b;
-  --primary: #2b3a9f; /* anil de gravura */
-  --primary-foreground: #fdfdfe;
-  --secondary: #eceef2;
-  --secondary-foreground: #141c2b;
-  --muted: #eef0f3;
-  --muted-foreground: #5a6270;
-  --accent: #e9ebf7;
-  --accent-foreground: #24318c;
+  --background: #f4f7f7; /* papel levemente esverdeado */
+  --foreground: #0e191d; /* tinta de ardósia */
+  --card: #fcfdfd;
+  --card-foreground: #0e191d;
+  --popover: #fcfdfd;
+  --popover-foreground: #0e191d;
+  --primary: #0a7563; /* verde-cédula escuro: 5,5:1 com texto claro */
+  --primary-foreground: #fcfdfd;
+  --secondary: #e9eeef;
+  --secondary-foreground: #0e191d;
+  --muted: #ecf1f2;
+  --muted-foreground: #55636a;
+  --accent: #e2f1ed;
+  --accent-foreground: #075849;
   --destructive: #b03a2e;
-  --border: #e3e6eb; /* réguas */
-  --input: #7a818c; /* borda de campos: ≥ 3:1 */
-  --ring: #2b3a9f;
+  --border: #dde5e6; /* réguas */
+  --input: #74838a; /* borda de campos: ≥ 3:1 */
+  --ring: #0a7563;
 
-  --positive: #17734f;
+  --positive: #2d7a3e; /* verde-folha, distinto do verde da marca */
   --negative: #b03a2e;
   --warning: #8a5a00;
-  --positive-soft: #e4f1eb;
+  --positive-soft: #e6f1e8;
   --negative-soft: #f8e7e4;
   --warning-soft: #f6eedb;
 
   /* Superfície do Resultado do mês. */
-  --note: #f1f2f8;
+  --note: #eef4f3;
 
-  --chart-1: #2b3a9f;
+  --chart-1: #0a7563;
   --chart-2: #c46a2b;
   --chart-3: #8a4f9e;
-  --chart-4: #138a62;
-  --chart-grid: #e8eaee;
+  --chart-4: #2b3a9f;
+  --chart-grid: #e5ebec;
 
-  --sidebar: #f7f8fa;
-  --sidebar-foreground: #141c2b;
-  --sidebar-primary: #2b3a9f;
-  --sidebar-primary-foreground: #fdfdfe;
-  --sidebar-accent: #eceef2;
-  --sidebar-accent-foreground: #141c2b;
-  --sidebar-border: #e3e6eb;
-  --sidebar-ring: #2b3a9f;
+  --sidebar: #f4f7f7;
+  --sidebar-foreground: #0e191d;
+  --sidebar-primary: #0a7563;
+  --sidebar-primary-foreground: #fcfdfd;
+  --sidebar-accent: #e9eeef;
+  --sidebar-accent-foreground: #0e191d;
+  --sidebar-border: #dde5e6;
+  --sidebar-ring: #0a7563;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #0e131b; /* tinta noturna, neutra */
-  --foreground: #e8eaee;
-  --card: #141a24;
-  --card-foreground: #e8eaee;
-  --popover: #19202c;
-  --popover-foreground: #e8eaee;
-  --primary: #8d9bfa;
-  --primary-foreground: #0e131b;
-  --secondary: #1c2330;
-  --secondary-foreground: #e8eaee;
-  --muted: #1a212c;
-  --muted-foreground: #98a1ae;
-  --accent: #1d2540;
-  --accent-foreground: #c3cbff;
+  --background: #0a1013; /* ardósia profunda do fundo do vídeo de abertura */
+  --foreground: #e6ecec;
+  --card: #11191d;
+  --card-foreground: #e6ecec;
+  --popover: #162024;
+  --popover-foreground: #e6ecec;
+  --primary: #56c9a6; /* menta das partículas do vídeo */
+  --primary-foreground: #04130f;
+  --secondary: #172227;
+  --secondary-foreground: #e6ecec;
+  --muted: #141d22;
+  --muted-foreground: #93a3a6;
+  --accent: #12302b;
+  --accent-foreground: #a1ecd8;
   --destructive: #f2907f;
-  --border: #252d3a;
-  --input: #5e6e84;
-  --ring: #8d9bfa;
+  --border: #213036;
+  --input: #56707a;
+  --ring: #56c9a6;
 
-  --positive: #5bc497;
+  --positive: #74c98a;
   --negative: #f2907f;
   --warning: #e0b252;
-  --positive-soft: #142b25;
+  --positive-soft: #16281b;
   --negative-soft: #35201f;
   --warning-soft: #2f2718;
 
-  --note: #161d2c;
+  --note: #121d21;
 
-  --chart-1: #7c8cf2;
+  --chart-1: #56c9a6;
   --chart-2: #d9813f;
   --chart-3: #b57ad0;
-  --chart-4: #3fae80;
-  --chart-grid: #1f2733;
+  --chart-4: #8d9bfa;
+  --chart-grid: #1c272c;
 
-  --sidebar: #0e131b;
-  --sidebar-foreground: #e8eaee;
-  --sidebar-primary: #8d9bfa;
-  --sidebar-primary-foreground: #0e131b;
-  --sidebar-accent: #1a212c;
-  --sidebar-accent-foreground: #e8eaee;
-  --sidebar-border: #252d3a;
-  --sidebar-ring: #8d9bfa;
+  --sidebar: #0a1013;
+  --sidebar-foreground: #e6ecec;
+  --sidebar-primary: #56c9a6;
+  --sidebar-primary-foreground: #04130f;
+  --sidebar-accent: #141d22;
+  --sidebar-accent-foreground: #e6ecec;
+  --sidebar-border: #213036;
+  --sidebar-ring: #56c9a6;
 }
 
 @layer base {
@@ -216,7 +216,8 @@
 }
 
 /*
- * Movimento: nenhuma animação automática, exceto a entrada única do Resultado do mês.
+ * Movimento: nenhuma animação automática, exceto a abertura em vídeo (uma vez por aba, em
+ * entrar/criar conta) e a entrada única do Resultado do mês.
  * Transições só em resposta a uma ação do usuário (hover, foco, pressionar).
  * Com "reduzir movimento", a regra abaixo leva tudo direto ao quadro final.
  */
@@ -243,5 +244,105 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Abertura em vídeo (src/shared/ui/intro-video.tsx). Só aparece com <html data-intro>, marcado
+ * pelo script do <head> antes da primeira pintura; o contêiner tem a classe "dark".
+ */
+.mf-intro {
+  display: none;
+}
+html[data-intro] .mf-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  background: var(--background);
+}
+.mf-intro__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+/* Celular em pé: faixa central com a cédula inteira, bordas dissolvendo no fundo. */
+@media (max-aspect-ratio: 1/1) {
+  .mf-intro__video {
+    top: 50%;
+    bottom: auto;
+    height: 80vw;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  }
+}
+/* O mesmo degradê do palco de entrar e criar conta (BanknoteBackdrop). */
+.mf-intro__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--background) 15%,
+    color-mix(in oklab, var(--background) 70%, transparent) 100%
+  );
+}
+.mf-intro__track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  transition: opacity 0.3s;
+}
+.mf-intro__progress {
+  height: 100%;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.mf-intro__skip {
+  position: absolute;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--foreground);
+  font:
+    500 0.875rem/1 var(--font-sans),
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.3s;
+}
+.mf-intro__skip:hover {
+  background: color-mix(in oklab, var(--background) 30%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+}
+.mf-intro__skip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.mf-intro[data-phase="settling"] .mf-intro__skip,
+.mf-intro[data-phase="settling"] .mf-intro__track {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro] .mf-intro {
+    display: none;
   }
 }
