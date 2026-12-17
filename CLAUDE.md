@@ -28,7 +28,9 @@ de qualquer funcionalidade nova.
 > `test:e2e:prod-url` 40/40 depois; vídeos removidos (imagem estática servida com 200). **Novo deploy em 2026-12-16** (commit
 > `0781680`: movimentações sem ícones, alvos de 44 px, tema no palco, sem guilloché): `check`
 > (723), `test:e2e` (40) e `test:e2e:real:prod` (28 + 1 pulado) antes; `test:e2e:prod-url` 40/40
-> depois. Falta: conferir à mão cadastro,
+> depois. **Deploy em 2026-12-17** (commit `15ca21d`: abertura em vídeo e paleta "cédula"):
+> `check` (723), `test:e2e` (52) e `test:e2e:real:prod` (28 + 1 pulado) antes;
+> `test:e2e:prod-url` 52/52 depois, vídeos e imagens de `/intro/` servidos com 200. Falta: conferir à mão cadastro,
 > e-mails e funcionalidades logadas em produção; modelos de e-mail próprios exigem SMTP
 > (ver `docs/DEPLOY.md`). Repositório remoto **privado** no GitHub desde 2026-12-15:
 > https://github.com/DeividSoaresDev/MeuFinanceiro (`origin`, `main`). A Vercel não está ligada
