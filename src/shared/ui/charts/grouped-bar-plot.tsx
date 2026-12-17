@@ -21,7 +21,8 @@ import { type ChartSeries, ChartTooltipCard } from "./chart-parts";
 import type { ChartLine, GroupedBarRow } from "./grouped-bar-chart";
 
 const BAR_GAP = 3;
-const LINE_LABEL_OFFSET = 24;
+// Além da barra de despesas mais larga possível (maxBarSize 30), para nunca encostar nela.
+const LINE_LABEL_OFFSET = 38;
 const DIMMED = 0.28;
 const LABEL_FONT = { fontSize: 12, fontFamily: "var(--font-sans)" } as const;
 
@@ -128,7 +129,7 @@ export function GroupedBarPlot({
         data={data}
         barGap={BAR_GAP}
         barCategoryGap="32%"
-        margin={{ top: 44, right: line ? 84 : 12, bottom: 0, left: 12 }}
+        margin={{ top: 44, right: line ? 100 : 12, bottom: 0, left: 12 }}
       >
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MonthTick} height={28} />
         <YAxis hide domain={[(min: number) => Math.min(0, min), "auto"]} />

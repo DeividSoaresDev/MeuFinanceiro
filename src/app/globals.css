@@ -55,9 +55,8 @@
   --color-negative-soft: var(--negative-soft);
   --color-warning-soft: var(--warning-soft);
 
-  /* Cédula: superfície do cartão de Resultado do mês e traço da gravura. */
+  /* Superfície do cartão de Resultado do mês (a única caixa do painel). */
   --color-note: var(--note);
-  --color-note-line: var(--note-line);
 
   /* Gráficos: ordem fixa (anil, cobre, ameixa, verde-pinho). */
   --color-chart-1: var(--chart-1);
@@ -118,9 +117,8 @@
   --negative-soft: #f8e7e4;
   --warning-soft: #f6eedb;
 
-  /* Superfície do Resultado do mês e traço da gravura. */
+  /* Superfície do Resultado do mês. */
   --note: #f1f2f8;
-  --note-line: #2b3a9f;
 
   --chart-1: #2b3a9f;
   --chart-2: #c46a2b;
@@ -168,7 +166,6 @@
   --warning-soft: #2f2718;
 
   --note: #161d2c;
-  --note-line: #8d9bfa;
 
   --chart-1: #7c8cf2;
   --chart-2: #d9813f;

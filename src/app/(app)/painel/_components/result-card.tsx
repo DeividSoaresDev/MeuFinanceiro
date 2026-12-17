@@ -1,11 +1,11 @@
 import type { MonthComparisonData, MonthlySummary } from "@/modules/transactions";
 import { addMonthsToYearMonth, formatYearMonth, type YearMonth } from "@/shared/lib/dates";
-import { Guilloche } from "@/shared/ui/guilloche";
 import { Money } from "@/shared/ui/money";
 import { Trend } from "@/shared/ui/trend";
 
 /**
- * Resultado do mês: o elemento que domina o painel e a única superfície com caixa e gravura.
+ * Resultado do mês: o elemento que domina o painel e a única superfície com caixa. Sem
+ * ornamento: a força vem do número em Bodoni e do espaço em volta.
  * Resultado = receitas registradas − despesas registradas do mês. Nada mais entra na conta.
  * Cada número traz uma comparação curta com o mês anterior (ou o mesmo trecho dele, se o mês
  * atual ainda está em curso).
@@ -32,10 +32,8 @@ export function ResultCard({
   return (
     <section
       aria-labelledby="resultado-titulo"
-      className="relative isolate overflow-hidden rounded-xl border bg-note px-6 pt-7 pb-6 sm:px-10 sm:pt-10 sm:pb-8"
+      className="rounded-xl border bg-note px-6 pt-7 pb-6 sm:px-10 sm:pt-10 sm:pb-8"
     >
-      {/* Na borda direita, longe do número: gravura de fundo, não ornamento. */}
-      <Guilloche className="absolute top-1/2 -right-52 -z-10 size-[22rem] -translate-y-1/2 sm:-right-44 sm:size-[28rem]" />
       <h2 id="resultado-titulo" className="text-sm font-medium text-muted-foreground">
         Resultado do mês
       </h2>

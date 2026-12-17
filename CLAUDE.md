@@ -221,8 +221,10 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   tipografia e réguas finas (`Panel variant="plain"`); o título da seção é o link (`href`), sem
   "Ver X →" nem subtítulos redundantes.
 - Fontes: IBM Plex Sans (400/500/600) em tudo, inclusive títulos de página; Bodoni Moda só no
-  número do Resultado do mês e na marca, nunca em tamanhos pequenos. Guilloché (`Guilloche`):
-  uma roseta discreta, só no cartão de Resultado.
+  número do Resultado do mês e na marca, nunca em tamanhos pequenos. O guilloché foi removido
+  (2026-12-16): o cartão de Resultado não tem ornamento; o conceito de cédula fica na marca, na
+  Bodoni e na gravura do palco de entrar. Movimentações sem ícone de categoria (o ícone segue só
+  onde é o próprio dado: escolha e gestão de categorias). Alvos de toque ≥ 44 px no celular.
 - Movimento: nenhuma animação automática, exceto a entrada única do Resultado
   (`animate-enter`); esqueletos estáticos com a forma do conteúdo. Estados vazios só com texto
   de orientação ("Lance sua primeira despesa"), sem ícone. Ação de criar: sempre "Lançar".
