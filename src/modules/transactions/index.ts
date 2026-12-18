@@ -40,3 +40,9 @@ export { RecentTransactions } from "./ui/recent-transactions";
 export { TransactionForm } from "./ui/transaction-form-view";
 export type { TransactionFormInitial } from "./ui/transaction-form";
 export { TransactionList } from "./ui/transaction-list";
+export { VoiceEntryButton } from "./ui/voice-entry-button";
+
+// Lançamento por voz (interpretação pura e Server Action)
+export { parseSpokenEntry } from "./domain/parse-spoken-entry";
+export type { SpokenCategory, SpokenEntry } from "./domain/parse-spoken-entry";
+export { interpretSpokenEntry } from "./application/voice-actions";

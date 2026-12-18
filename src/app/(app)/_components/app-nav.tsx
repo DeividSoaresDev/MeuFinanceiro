@@ -45,21 +45,24 @@ const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const PRIMARY_ACTION =
   "inline-flex items-center justify-center rounded-md border border-primary bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-/** Navegação lateral (computador): só texto, com um fio anil no item ativo. */
+/** Navegação lateral (computador): só texto, com um fio verde no item ativo. */
 type NavProps = { className?: string };
+/** "Lançar por voz" (VoiceEntryButton), montado pelo layout ao lado de "Lançar". */
+type ActionNavProps = NavProps & { voiceEntry?: ReactNode };
 
-export const SideNav = withPathname<NavProps>(SideNavView);
+export const SideNav = withPathname<ActionNavProps>(SideNavView);
 
-function SideNavView({ className, pathname }: { className?: string; pathname: string }) {
+function SideNavView({ className, voiceEntry, pathname }: ActionNavProps & { pathname: string }) {
   return (
     <nav aria-label="Principal" className={cn("grid gap-0.5", className)}>
       <Link
         href={NEW_TRANSACTION_PATH}
         aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
-        className={cn(PRIMARY_ACTION, "mb-6 h-10 px-4")}
+        className={cn(PRIMARY_ACTION, "h-10 px-4", !voiceEntry && "mb-6")}
       >
         {NEW_TRANSACTION_LABEL}
       </Link>
+      {voiceEntry && <div className="mt-2 mb-6 grid">{voiceEntry}</div>}
       {[DASHBOARD, TRANSACTIONS, PLANNING, HISTORY, CATEGORIES].map(({ href, label }) => {
         const active = isActive(pathname, href);
         return (
@@ -83,9 +86,9 @@ function SideNavView({ className, pathname }: { className?: string; pathname: st
 }
 
 /** Navegação inferior (celular): texto, fio no item ativo e "Lançar" no centro. */
-export const BottomNav = withPathname<NavProps>(BottomNavView);
+export const BottomNav = withPathname<ActionNavProps>(BottomNavView);
 
-function BottomNavView({ className, pathname }: { className?: string; pathname: string }) {
+function BottomNavView({ className, voiceEntry, pathname }: ActionNavProps & { pathname: string }) {
   const left = [DASHBOARD, TRANSACTIONS];
   const right = [PLANNING, HISTORY];
 
@@ -118,7 +121,7 @@ function BottomNavView({ className, pathname }: { className?: string; pathname: 
     >
       <div className="mx-auto flex h-16 max-w-md items-stretch gap-1 px-2">
         {left.map(item)}
-        <div className="flex shrink-0 items-center justify-center px-1">
+        <div className="flex shrink-0 items-center justify-center gap-1.5 px-1">
           <Link
             href={NEW_TRANSACTION_PATH}
             aria-current={pathname === NEW_TRANSACTION_PATH ? "page" : undefined}
@@ -127,6 +130,7 @@ function BottomNavView({ className, pathname }: { className?: string; pathname: 
           >
             {NEW_TRANSACTION_LABEL}
           </Link>
+          {voiceEntry}
         </div>
         {right.map(item)}
       </div>

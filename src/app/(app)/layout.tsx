@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { HOME_PATH, SignOutButton, requireUser } from "@/modules/auth";
+import { VoiceEntryButton } from "@/modules/transactions";
 import { Wordmark } from "@/shared/ui/brand";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
@@ -12,7 +13,8 @@ import { BottomNav, CategoriesShortcut, SideNav } from "./_components/app-nav";
 // Server Action desta área a chama antes de acessar dados (o proxy só redireciona de forma
 // otimista, e a RLS protege o banco).
 //
-// Celular primeiro: navegação inferior com o botão "Lançar" no centro; no computador, lateral.
+// Celular primeiro: navegação inferior com o botão "Lançar" no centro (e o microfone de "Lançar
+// por voz" ao lado); no computador, lateral.
 // Navegação só em texto: ícones ficam para estados e alertas.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -44,7 +46,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </header>
       <div className="flex flex-1">
         <aside className="hidden w-56 shrink-0 border-r px-5 py-8 md:block">
-          <SideNav className="sticky top-8" />
+          <SideNav className="sticky top-8" voiceEntry={<VoiceEntryButton variant="sidebar" />} />
         </aside>
         <main
           id="conteudo"
@@ -54,7 +56,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </div>
-      <BottomNav className="md:hidden" />
+      <BottomNav className="md:hidden" voiceEntry={<VoiceEntryButton variant="bottom" />} />
     </div>
   );
 }

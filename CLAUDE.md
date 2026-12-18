@@ -70,7 +70,7 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   categoria; últimas movimentações; comparação com o mês anterior.
 - **Movimentações:** registrar, editar e excluir (com confirmação) receitas e despesas — valor,
   descrição, categoria e data; busca; filtros por período, categoria e tipo. Cadastro rápido,
-  pensado primeiro para o celular.
+  pensado primeiro para o celular, também por voz (ver "Lançamento por voz").
 - **Categorias:** iniciais criadas no cadastro (despesas: Alimentação, Transporte, Moradia,
   Saúde, Lazer, Compras, Assinaturas, Educação, Outros; receitas: Salário, Renda extra, Serviços,
   Outros); criar, editar, reordenar e arquivar personalizadas.
@@ -133,8 +133,9 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
 - Segredos apenas em `.env.local` (não versionado). `.env.example` atualizado, sem valores reais.
 - Não registrar em log dados financeiros ou pessoais (valores, descrições, e-mails).
 - O app lê só as variáveis da lista de `src/secrets-boundary.test.ts` (URL e chave publicável do
-  Supabase, `APP_URL`). A chave administrativa existe só em `.env.e2e.local`, lida pelo
-  setup/teardown dos E2E reais (`tests/e2e/real/support.ts`), nunca pelo app.
+  Supabase, `APP_URL` e, só no servidor, `VOICE_AI_FALLBACK` e `ANTHROPIC_API_KEY` do lançamento
+  por voz). A chave administrativa existe só em `.env.e2e.local`, lida pelo setup/teardown dos
+  E2E reais (`tests/e2e/real/support.ts`), nunca pelo app.
 - Links dos e-mails do Auth usam `APP_URL` (obrigatória em produção), nunca o cabeçalho Host.
 - Usuários de teste só pela Admin API do Auth (`auth.admin.createUser/deleteUser`), nunca por
   SQL em `auth.*`.
@@ -196,6 +197,9 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   domínio, serviços contratados), exclusão de dados reais ou de projetos, reset de banco, uso do
   projeto antigo, segredos no Git ou no navegador. Migrações de produção só aditivas, após
   inspeção e dry-run. Credencial ausente: não contornar; seguir com o resto e relatar.
+- **2026-12-17:** lançamento por voz pedido pelo usuário. Fallback com IA (Anthropic, Claude Haiku
+  5.5) permitido como **opcional e desligado por padrão** (exceção à decisão de 2026-12-09):
+  ligá-lo em produção tem custo e exige aprovação do usuário e a chave dele.
 
 ## Modelo de dados
 
@@ -260,6 +264,37 @@ O app trabalha **exclusivamente** com receitas e despesas registradas pelo usuá
   `matcher` de `src/proxy.ts` é redirecionado para o login: incluir a extensão lá.
 - Tema claro/escuro/sistema (`ThemeScript` + `ThemeToggle`, chave `mf-theme`).
 - Celular primeiro: navegação inferior com botão de lançamento; lateral no desktop.
+
+## Lançamento por voz
+
+- **Fluxo:** "Lançar por voz" (`VoiceEntryButton`, ícone de microfone próprio no traço da marca) fica
+  ao lado de "Lançar" na navegação lateral e na inferior e no topo de `/movimentacoes/nova`. Ouve
+  uma frase (Web Speech API, `pt-BR`, resultados parciais ao vivo, para no silêncio), manda o
+  texto à Server Action `interpretSpokenEntry` e abre `/movimentacoes/nova` preenchido, com
+  "Você disse: …" e os campos vazios ou supostos destacados. **Nunca salva sozinho:** grava só
+  em "Salvar", pelo `createTransactionAction` de sempre; depois aparece "Despesa de R$ 35,00 em
+  Mercado lançada.".
+- **Interpretação:** `parseSpokenEntry` (`transactions/domain`, função pura com testes) acha valor
+  (algarismos, "R$ 1.200", "35 reais e 90 centavos", por extenso até milhões; termina em
+  `parseMoney`), tipo (verbos; sem verbo, despesa), data (hoje, ontem, anteontem, "dia 12",
+  "12/11") e categoria (nome das categorias do usuário sem acento, depois sinônimos de
+  `SPOKEN_CONCEPTS`). Com vários números sem moeda, o valor fica vazio (ambíguo). A descrição é
+  a frase limpa (até 120).
+- **Rascunho:** vai do botão ao formulário pelo `sessionStorage` da aba (`mf-rascunho-voz`),
+  nunca pela URL (a frase tem valores; URLs vão para histórico e logs).
+- **IA (opcional):** com `VOICE_AI_FALLBACK=on` e `ANTHROPIC_API_KEY` no servidor, quando falta
+  valor ou categoria, `guessSpokenEntry` (`transactions/infrastructure`, SDK oficial
+  `@anthropic-ai/sdk`, só no servidor) pergunta ao `claude-haiku-5-5` com uma ferramenta
+  estrita. Envia só a frase e os nomes das categorias; 4 s de limite, sem novas tentativas; até
+  20 chamadas por usuário por hora (`AttemptLimiter`, em `src/shared/lib`). Em erro, segue com o
+  que a função local achou. `mergeSpokenGuess` confere tudo que a IA devolve.
+- **Navegadores:** reconhecimento de voz em Chrome, Edge e Safari (desktop e celular, com
+  `webkitSpeechRecognition`); o áudio vai para o serviço de voz do navegador (Google ou Apple), não
+  para o app, e o painel avisa isso. Chrome precisa de internet para reconhecer. Firefox e
+  navegadores sem a API: o botão abre um campo de texto com o mesmo fluxo. Microfone liberado só
+  para o próprio app (`Permissions-Policy: microphone=(self)`). Os E2E simulam o
+  `SpeechRecognition` (`tests/e2e/real/voice.spec.ts`); o reconhecimento real precisa de teste à
+  mão num aparelho.
 
 ## Banco e autenticação
 

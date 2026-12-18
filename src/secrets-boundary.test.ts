@@ -19,6 +19,9 @@ const ALLOWED_ENV = new Set([
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "APP_URL",
+  // Lançamento por voz: fallback opcional com IA, só no servidor (transactions/infrastructure).
+  "VOICE_AI_FALLBACK",
+  "ANTHROPIC_API_KEY",
   "NODE_ENV",
   "TEST_TZ",
 ]);
@@ -28,6 +31,7 @@ const SECRET_PATTERNS: readonly { name: string; pattern: RegExp }[] = [
   { name: "chave publicável real", pattern: /sb_publishable_[A-Za-z0-9_-]{8,}/ },
   { name: "JWT", pattern: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
   { name: "chave privada", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  { name: "chave da API da Anthropic", pattern: /sk-ant-[A-Za-z0-9_-]{8,}/ },
 ];
 
 function trackedFiles(): string[] {
@@ -99,6 +103,7 @@ describe("fronteira das chaves", () => {
         secretsIn("eyJhbGciOiJIUzI1NiJ9x.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"),
       ).toEqual(["JWT"]);
       expect(secretsIn("-----BEGIN PRIVATE KEY-----")).toEqual(["chave privada"]);
+      expect(secretsIn("sk-ant-api03-abcdefghijkl")).toEqual(["chave da API da Anthropic"]);
       expect(secretsIn("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=")).toEqual([]);
     });
   });

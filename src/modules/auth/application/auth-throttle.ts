@@ -11,7 +11,7 @@
 // armazenamento compartilhado (ex.: Redis), fora do plano gratuito atual.
 import { headers } from "next/headers";
 
-import { AttemptLimiter, type LimitCheck } from "../domain/attempt-limiter";
+import { AttemptLimiter, type LimitCheck } from "@/shared/lib/attempt-limiter";
 import { clientIpFrom } from "../domain/client-ip";
 
 const MINUTE = 60_000;

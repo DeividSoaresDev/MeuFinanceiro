@@ -44,10 +44,10 @@ export function securityHeaders(env: { isDev: boolean }): HeaderEntry[] {
     { key: "X-Content-Type-Options", value: "nosniff" },
     // Não vaza caminho/consulta (filtros de busca) para outros sites.
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    // O app não usa câmera, microfone, localização nem pagamento.
+    // Microfone só para o próprio app (lançamento por voz); câmera, localização e pagamento, nunca.
     {
       key: "Permissions-Policy",
-      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+      value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()",
     },
     // Isola a janela de páginas de outras origens abertas a partir dela (e vice-versa).
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
